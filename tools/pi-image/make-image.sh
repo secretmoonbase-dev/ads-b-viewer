@@ -80,9 +80,12 @@ echo 'pi:raspberry' | sudo chroot "$MNT" chpasswd
 
 echo "installing the card's runtime packages (native chroot)"
 sudo chroot "$MNT" apt-get update
+# Runtime deps by their Debian 13 (trixie) names — the t64 suffixes are the
+# time64 transition's renames; verify against the base image when the
+# raspios_lite_arm64_latest alias moves to a new Debian release.
 sudo chroot "$MNT" apt-get install -y --no-install-recommends \
-	labwc libsdl2-2.0-0 libsdl2-image-1.2.1 libcurl4t64 fonts-dejavu-core \
-	libegl1 libgl1 libgl1-mesa-dri
+	labwc libsdl2-2.0-0t64 libsdl2-image-1.2.1t64 libcurl4t64 \
+	fonts-dejavu-core libegl1 libgl1 libgl1-mesa-dri
 sudo chroot "$MNT" apt-get clean
 sudo rm -rf "$MNT/var/lib/apt/lists"
 
