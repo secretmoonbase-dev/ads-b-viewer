@@ -89,7 +89,7 @@ jobs:
           tag_name: pi-image
           name: Raspberry Pi kiosk card (rolling)
           body_path: image/release-notes.md
-          latest: true
+          make_latest: true
           files: |
             image/ads-b-viewer-pi.img.xz
             image/ads-b-viewer-pi.img.xz.sha256
