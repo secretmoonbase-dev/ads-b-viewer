@@ -99,3 +99,11 @@ xz -T0 -6 card.img          # card.img -> card.img.xz (threaded; release artifac
 mv card.img.xz ads-b-viewer-pi.img.xz
 sha256sum ads-b-viewer-pi.img.xz > ads-b-viewer-pi.img.xz.sha256
 ls -la ads-b-viewer-pi.img.xz ads-b-viewer-pi.img.xz.sha256
+
+# The script runs under sudo (the mount/losetup steps demand it), so every
+# path it created — including the out-dir itself — is root-owned. Hand the
+# artifacts back to the invoking user; the release job runs unprivileged
+# and must be able to write release-notes.md into this directory.
+if [ -n "${SUDO_USER:-}" ]; then
+	chown -R "$SUDO_USER" .
+fi
