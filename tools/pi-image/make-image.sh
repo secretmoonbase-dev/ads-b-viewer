@@ -23,6 +23,10 @@ OVERLAY_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/overlay"
 MNT=/mnt/card
 
 [ -f "$APP_BINARY" ] || { echo "make-image.sh: no binary at $APP_BINARY (run make app first)" >&2; exit 1; }
+# Absolutize before the cd below: the binary path arrives relative to the
+# caller's directory (the workflow passes build/ads-b-viewer), and every
+# path after cd "$OUT_DIR" would otherwise resolve against the out-dir.
+APP_BINARY=$(realpath "$APP_BINARY")
 
 mkdir -p "$OUT_DIR"
 cd "$OUT_DIR"
