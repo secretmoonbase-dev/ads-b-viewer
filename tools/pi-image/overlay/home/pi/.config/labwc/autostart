@@ -1,0 +1,4 @@
+# Kiosk viewer, one process below labwc: fullscreen, log beside the home
+# directory. The session's WAYLAND_DISPLAY/XDG_RUNTIME_DIR come from logind —
+# the ssh-launch gotcha in the deploy history does not apply on tty1.
+/opt/ads-b-viewer/ads-b-viewer --fullscreen >>/home/pi/ads-b-viewer.log 2>&1 &

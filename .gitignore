@@ -1,0 +1,20 @@
+# build droppings
+build/
+
+# pi-image bake output (the release artifact lives on GitHub Releases)
+image/
+
+# generated fixture tiles (OSM downloads) and their stitched proofs — never
+# committed; the JSONL replay fixtures are test inputs and stay tracked
+fixtures/tiles/
+fixtures/stitched.*
+*.o
+*.a
+*.so
+
+# editor droppings
+.vscode/
+*.swp
+
+# the project vault — local design history, never published (Decision 0020)
+ads-b-viewer/

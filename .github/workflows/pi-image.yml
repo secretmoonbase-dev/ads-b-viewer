@@ -1,0 +1,95 @@
+name: pi-image
+
+# Push to main: gate on the test suite, build the arm64 binary natively
+# (the runner is arm64; so is the card), bake stock Raspberry Pi OS Lite
+# with the kiosk wiring, and publish the card image as the `latest` release
+# artifact. Hand ads-b-viewer-pi.img.xz to Raspberry Pi Imager — the card
+# boots to the fullscreen viewer.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pi-image
+  cancel-in-progress: true
+
+jobs:
+  card-image:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the build toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            g++ make pkg-config libsdl2-dev libsdl2-image-dev \
+            libcurl4-openssl-dev xz-utils
+
+      - name: "Build and test (suite first: a failing gate stops the release)"
+        run: |
+          make -j"$(nproc)" test
+          make app
+
+      - name: Bake the card image
+        run: sudo tools/pi-image/make-image.sh build/ads-b-viewer image
+
+      - name: Point the pi-image tag at this commit
+        # A rolling release: one release, always this commit. Deleting the
+        # old tag retires its release, so the new one is unambiguous.
+        run: |
+          git fetch --force --tags origin
+          if git rev-parse -q --verify refs/tags/pi-image >/dev/null \
+             && [ "$(git rev-parse 'refs/tags/pi-image^{commit}')" != "$(git rev-parse HEAD)" ]; then
+            git push --delete origin pi-image
+          fi
+          git tag -f pi-image
+          git push origin pi-image
+
+      - name: Write the release notes
+        run: |
+          {
+            echo "Kiosk card for the ads-b-viewer. In Raspberry Pi Imager pick"
+            echo "OS -> Raspberry Pi OS (Raspberry Pi other...) -> Use custom, and select"
+            echo "the .img.xz below; write the card, boot the Pi with a panel attached."
+            echo
+            echo "First boot: tty1 autologins, labwc starts, the viewer opens fullscreen."
+            echo "The card carries no config.kv on purpose: the viewer echoes the miss to"
+            echo "/home/pi/ads-b-viewer.log and boots Decision 0017's built-in defaults"
+            echo "(site from readsb's /etc/default/readsb when the receiver stack is"
+            echo "installed, else the Minneapolis stand-in). Pan to your site and lift:"
+            echo "home is written to the card atomically (story 9). Pan, pinch, tap a"
+            echo "plane for its card."
+            echo
+            echo "Default user pi / raspberry (console autologin needs no password; ssh is"
+            echo "closed as Raspberry Pi OS ships it — set a password before putting this"
+            echo "card on a network you do not own). Live aircraft need the receiver stack"
+            echo "(the tar1090/readsb install the operator runs); the viewer picks up"
+            echo "/run/readsb/aircraft.json with no config."
+            echo
+            echo "Not hardware-tested in CI (no Pi in a GitHub runner): the kiosk wiring is"
+            echo "the manually proven Pi recipe restated in tools/pi-image/overlay. The"
+            echo "suite gate + native arm64 build + first real card are the checks."
+            echo
+            echo 'sha256 of the image:'
+            echo
+            echo '```'
+            cat image/ads-b-viewer-pi.img.xz.sha256
+            echo '```'
+          } > image/release-notes.md
+
+      - name: Publish the rolling release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: pi-image
+          name: Raspberry Pi kiosk card (rolling)
+          body_path: image/release-notes.md
+          latest: true
+          files: |
+            image/ads-b-viewer-pi.img.xz
+            image/ads-b-viewer-pi.img.xz.sha256

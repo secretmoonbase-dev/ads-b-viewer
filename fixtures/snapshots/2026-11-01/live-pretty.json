@@ -1,0 +1,7 @@
+{ "now" : 1793561833.000,
+  "messages" : 1544,
+  "aircraft" : [
+{"hex":"a5bb1b","type":"adsb_icao","flight":"ASA516  ","alt_baro":33000,"alt_geom":34475,"gs":510.7,"track":145.13,"baro_rate":0,"category":"A3","nav_qnh":1013.6,"nav_altitude_mcp":32992,"nav_heading":144.14,"lat":37.395493,"lon":-93.031292,"nic":8,"rc":186,"seen_pos":1.513,"r_dst":9.782,"r_dir":175.0,"version":2,"nic_baro":1,"nac_p":10,"nac_v":2,"sil":3,"sil_type":"perhour","gva":2,"sda":2,"alert":0,"spi":0,"mlat":[],"tisb":[],"messages":205,"seen":1.5,"rssi":-21.0},
+{"hex":"ad5480","type":"adsb_icao","flight":"AAL640  ","alt_baro":30000,"alt_geom":31425,"gs":427.4,"track":282.02,"baro_rate":0,"category":"A3","nav_qnh":1012.8,"nav_altitude_mcp":30016,"lat":37.305130,"lon":-92.778080,"nic":8,"rc":186,"seen_pos":35.773,"r_dst":19.919,"r_dir":139.5,"version":0,"nic_baro":1,"nac_p":9,"nac_v":1,"sil":3,"sil_type":"unknown","alert":0,"spi":0,"mlat":[],"tisb":[],"messages":81,"seen":0.1,"rssi":-20.2}
+  ]
+}

@@ -1,0 +1,6 @@
+{"now":100.0,"messages":1,"aircraft":[{"hex":"AAA11","type":"adsb_icao","flight":"EDGE01  ","alt_baro":2500,"track":90.0,"lat":37.2000,"lon":-93.2800,"nic":8,"rc":186,"seen_pos":0.1,"seen":0.1}]}
+{"now":100.6,"messages":2,"aircraft":[{"hex":"AAA11","type":"adsb_icao","flight":"EDGE01  ","alt_baro":2500,"track":90.0,"lat":37.2005,"lon":-93.2800,"nic":8,"rc":186,"seen_pos":0.1,"seen":0.1},{"hex":"BB222","type":"adsb_icao","flight":"EDGE02  ","alt_baro":3000,"track":270.0,"lat":37.2100,"lon":-93.2900,"nic":8,"rc":186,"seen_pos":0.1,"seen":0.1}]}
+{"now":101.2,"messages":1,"aircraft":[{"hex":"AAA11","type":"adsb_icao","flight":"EDGE01  ","alt_baro":2500,"track":90.0,"lat":37.2010,"lon":-93.2800,"nic":8,"rc":186,"seen_pos":0.1,"seen":0.1}]}
+{"now":103.9,"messages":1,"aircraft":[{"hex":"AAA11","type":"adsb_icao","flight":"EDGE01  ","alt_baro":2500,"track":90.0,"lat":37.2015,"lon":-93.2800,"nic":8,"rc":186,"seen_pos":0.1,"seen":0.1}]}
+{"now":104.2,"messages":2,"aircraft":[{"hex":"AAA11","type":"adsb_icao","flight":"EDGE01  ","alt_baro":2500,"track":90.0,"lat":37.2020,"lon":-93.2800,"nic":8,"rc":186,"seen_pos":0.1,"seen":0.1},{"hex":"CC333","type":"adsb_icao","flight":"EDGE01  ","alt_baro":4000,"track":45.0,"lat":37.2500,"lon":-93.2500,"nic":8,"rc":186,"seen_pos":0.1,"seen":0.1}]}
+{"now":104.5,"aircraft":[{"hex":"DD444

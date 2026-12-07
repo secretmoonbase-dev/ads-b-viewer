@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# make-image.sh — bake a Raspberry Pi kiosk card from stock Raspberry Pi OS Lite.
+#
+#   tools/pi-image/make-image.sh <built-binary> <out-dir>
+#
+# Run on an arm64 Linux host with sudo (the GitHub ubuntu-24.04-arm runner):
+# the base image is arm64, so the chroot below is native — no qemu, no
+# cross-compilation. The app binary is built by the workflow's `make app` on
+# the same arch the card boots.
+#
+# What the card ends up running (the manual Pi recipe, restated in files):
+#   - getty autologin as pi on tty1 (overlay drop-in), tty1 guard starts labwc
+#   - labwc autostart launches /opt/ads-b-viewer/ads-b-viewer --fullscreen
+#   - no config.kv on the card: the viewer echoes the miss and boots Decision
+#     0017's defaults (site from /etc/default/readsb if the receiver stack is
+#     installed, else the stand-in); one pan + lift writes home (story 9)
+set -euo pipefail
+
+APP_BINARY=${1:?usage: make-image.sh <built-binary> <out-dir>}
+OUT_DIR=${2:?usage: make-image.sh <built-binary> <out-dir>}
+BASE_URL=https://downloads.raspberrypi.org/raspios_lite_arm64_latest
+OVERLAY_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/overlay"
+MNT=/mnt/card
+
+[ -f "$APP_BINARY" ] || { echo "make-image.sh: no binary at $APP_BINARY (run make app first)" >&2; exit 1; }
+
+mkdir -p "$OUT_DIR"
+cd "$OUT_DIR"
+
+echo "fetching stock Raspberry Pi OS Lite (arm64)"
+curl -fL --retry 3 -o base.img.xz "$BASE_URL"
+xz -dc base.img.xz > card.img
+
+LOOP=$(sudo losetup -f -P --show card.img)
+cleanup() {
+	sudo umount -R "$MNT" 2>/dev/null || true
+	sudo losetup -d "$LOOP" 2>/dev/null || true
+}
+trap cleanup EXIT
+
+sudo mkdir -p "$MNT"
+sudo mount "${LOOP}p2" "$MNT"                    # rootfs
+sudo mkdir -p "$MNT/boot/firmware"
+sudo mount "${LOOP}p1" "$MNT/boot/firmware"      # RPi OS boot partition
+
+echo "installing the viewer and the kiosk wiring"
+sudo install -Dm 755 "$APP_BINARY" "$MNT/opt/ads-b-viewer/ads-b-viewer"
+sudo cp -a "$OVERLAY/." "$MNT/"
+
+# The tty1 kiosk launcher, appended to pi's .bashrc as three guarded lines:
+# it only execs labwc on the autologin console, never from ssh or a shell
+# that already has a session.
+if ! sudo grep -q labwc "$MNT/home/pi/.bashrc"; then
+	sudo tee -a "$MNT/home/pi/.bashrc" >/dev/null <<'KIOSK'
+
+# Kiosk (ads-b-viewer): start the panel session on the autologin console.
+if [ -z "${WAYLAND_DISPLAY:-}" ] && [ "$(tty)" = "/dev/tty1" ]; then
+	exec labwc
+fi
+KIOSK
+fi
+sudo chown 1000:1000 "$MNT/home/pi/.bashrc"
+sudo chown -R 1000:1000 "$MNT/home/pi/.config"
+
+# A deterministic default for the pi user (the kiosk autologins and needs no
+# password; ssh stays off the way RPi OS ships it — conservative by default).
+echo 'pi:raspberry' | sudo chroot "$MNT" chpasswd
+
+echo "installing the card's runtime packages (native chroot)"
+sudo mount --bind /dev "$MNT/dev"
+sudo mount -t proc proc "$MNT/proc"
+sudo mount -t sysfs sys "$MNT/sys"
+sudo cp /etc/resolv.conf "$MNT/etc/resolv.conf"
+sudo chroot "$MNT" apt-get update
+sudo chroot "$MNT" apt-get install -y --no-install-recommends \
+	labwc libsdl2-2.0-0 libsdl2-image-1.2.1 libcurl4t64 fonts-dejavu-core \
+	libegl1 libgl1 libgl1-mesa-dri
+sudo chroot "$MNT" apt-get clean
+sudo rm -rf "$MNT/var/lib/apt/lists"
+
+echo "packing the card image"
+sudo umount -R "$MNT"
+sudo losetup -d "$LOOP"
+trap - EXIT
+rm base.img.xz
+xz -T0 -6 card.img          # card.img -> card.img.xz (threaded; release artifact)
+mv card.img.xz ads-b-viewer-pi.img.xz
+sha256sum ads-b-viewer-pi.img.xz > ads-b-viewer-pi.img.xz.sha256
+ls -la ads-b-viewer-pi.img.xz ads-b-viewer-pi.img.xz.sha256
