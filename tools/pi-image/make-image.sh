@@ -49,7 +49,7 @@ sudo mount "${LOOP}p1" "$MNT/boot/firmware"      # RPi OS boot partition
 
 echo "installing the viewer and the kiosk wiring"
 sudo install -Dm 755 "$APP_BINARY" "$MNT/opt/ads-b-viewer/ads-b-viewer"
-sudo cp -a "$OVERLAY/." "$MNT/"
+sudo cp -a "$OVERLAY_DIR/." "$MNT/"
 
 # The tty1 kiosk launcher, appended to pi's .bashrc as three guarded lines:
 # it only execs labwc on the autologin console, never from ssh or a shell
@@ -66,15 +66,19 @@ fi
 sudo chown 1000:1000 "$MNT/home/pi/.bashrc"
 sudo chown -R 1000:1000 "$MNT/home/pi/.config"
 
+# Every chroot below needs the pseudo-filesystems mounted: chpasswd's
+# password hashing wants a randomness source, apt wants DNS.
+echo "mounting the pseudo-filesystems for the chroot steps"
+sudo mount --bind /dev "$MNT/dev"
+sudo mount -t proc proc "$MNT/proc"
+sudo mount -t sysfs sys "$MNT/sys"
+sudo cp /etc/resolv.conf "$MNT/etc/resolv.conf"
+
 # A deterministic default for the pi user (the kiosk autologins and needs no
 # password; ssh stays off the way RPi OS ships it — conservative by default).
 echo 'pi:raspberry' | sudo chroot "$MNT" chpasswd
 
 echo "installing the card's runtime packages (native chroot)"
-sudo mount --bind /dev "$MNT/dev"
-sudo mount -t proc proc "$MNT/proc"
-sudo mount -t sysfs sys "$MNT/sys"
-sudo cp /etc/resolv.conf "$MNT/etc/resolv.conf"
 sudo chroot "$MNT" apt-get update
 sudo chroot "$MNT" apt-get install -y --no-install-recommends \
 	labwc libsdl2-2.0-0 libsdl2-image-1.2.1 libcurl4t64 fonts-dejavu-core \
