@@ -74,9 +74,16 @@ sudo mount -t proc proc "$MNT/proc"
 sudo mount -t sysfs sys "$MNT/sys"
 sudo cp /etc/resolv.conf "$MNT/etc/resolv.conf"
 
-# A deterministic default for the pi user (the kiosk autologins and needs no
-# password; ssh stays off the way RPi OS ships it — conservative by default).
+# The current base image ships the pi user disabled — locked password and a
+# /usr/sbin/nologin shell — and its enabled first-boot userconfig.service pops
+# an interactive "rename the pi user" wizard unless /boot/firmware carries a
+# userconf.txt. A nologin shell also dooms `agetty --autologin pi`, which
+# execs the passwd shell. Do at bake time exactly what that wizard's helper
+# would do, plus feed the wizard a pre-answered non-interactive config:
 echo 'pi:raspberry' | sudo chroot "$MNT" chpasswd
+sudo chroot "$MNT" usermod -s /bin/bash pi
+PI_HASH=$(sudo chroot "$MNT" getent shadow pi | cut -d: -f2)
+echo "pi:$PI_HASH" | sudo tee "$MNT/boot/firmware/userconf.txt" >/dev/null
 
 echo "installing the card's runtime packages (native chroot)"
 sudo chroot "$MNT" apt-get update
