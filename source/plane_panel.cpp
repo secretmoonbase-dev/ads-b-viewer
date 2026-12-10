@@ -111,7 +111,7 @@ namespace plane_panel {
 	{
 		if (p.selected && toggle_panel::contains(l.panel, x, y)) {
 			// The photo slot answers inside the card - the QR link-back
-			// toggle () - and it toggles whatever is drawn there,
+			// toggle - and it toggles whatever is drawn there,
 			// photo or placeholder, so the affordance never depends on a
 			// fetch having landed. The rest of the interior stays inert:
 			// a plane under the card is never re-picked through it.

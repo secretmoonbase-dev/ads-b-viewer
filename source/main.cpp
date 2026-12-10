@@ -106,13 +106,13 @@ namespace {
 
 	// One composited frame: tiles, then tracks, then icons, then labels,
 	// then chrome (each layer above the last), then present. Culling is a
-	// render-pass concern only (): the store recorded regardless.
+	// render-pass concern only : the store recorded regardless.
 	// The stats chip is chrome too — drawn every frame, open panel or not
-	// (); the legend joins only when coloring is on, since the
+	// ; the legend joins only when coloring is on, since the
 	// band colors only exist on screen then. The selected plane gets its
 	// ring right after its glyph, and the stats sidebar — when the selected
-	// identity is still in the store — closes the frame's chrome ().
-	// The photo slot rides along (, ): its bytes live
+	// identity is still in the store — closes the frame's chrome .
+	// The photo slot rides along : its bytes live
 	// only while the card shows them, and this first act of every frame is
 	// what ends them.
 	void render_frame(render_glue::Window& window,
@@ -172,7 +172,7 @@ namespace {
 			*entry.state.lon, heading, color);
 			if (sel.selected && slot.first == *sel.selected) {
 				// The ring right after its glyph: the layer order keeps it
-				// above the icon and below the chrome ().
+				// above the icon and below the chrome .
 				chrome::draw_highlight(window.renderer(), view,
 				*entry.state.lat, *entry.state.lon);
 			}
@@ -202,14 +202,14 @@ namespace {
 			cfg.color_bands, view.window_h);
 		}
 		if (sel.selected) {
-			// Selection keyed by identity (): a plane the loss
+			// Selection keyed by identity : a plane the loss
 			// window dropped stops drawing the sidebar; a re-spawned
 			// identity shows it again. Values come from the live entry, so
 			// every frame's repaint keeps them current.
 			const auto found = store.entries().find(*sel.selected);
 			if (found != store.entries().end()) {
 				// The card's strip color is the icon's color rule, same
-				// path, so card and glyph always agree (): neutral
+				// path, so card and glyph always agree : neutral
 				// when coloring is off or the fix carries no altitude.
 				color_band::Color band = color_band::neutral_rgb;
 				if (cfg.coloring && found->second.state.alt_ft) {
@@ -259,7 +259,7 @@ int main(int argc, char** argv) {
 		kv = std::move(*loaded);
 	}
 	else {
-		// First run (): echo the miss, boot on built-in
+		// First run : echo the miss, boot on built-in
 		// defaults; the receiver's own site leads where the stack writes
 		// one, the Minneapolis stand-in otherwise.
 		const auto site = receiver_site::read(config_defaults::receiver_args_path);
@@ -290,7 +290,7 @@ int main(int argc, char** argv) {
 		return 1;
 	}
 	// config.font_path is validated absolute; whether the file is really a
-	// font is this boundary's check ().
+	// font is this boundary's check .
 	const auto font = font_stb::load(cfg->font_path, render_glue::label_font_px);
 	if (!font) {
 		std::fprintf(stderr, "ads-b-viewer: %s\n", font.error().c_str());
@@ -315,7 +315,7 @@ int main(int argc, char** argv) {
 	.zoom = cfg->zoom_default, .zoom_min = cfg->zoom_min,
 	.zoom_max = cfg->zoom_max, .window_w = window->width(),
 	.window_h = window->height()};
-	// Reboot restores trails (); a corrupt file is parked for
+	// Reboot restores trails ; a corrupt file is parked for
 	// manual review, so startup refuses it rather than half-resuming.
 	auto store = track_persist::load(cfg->track_unheard_secs,
 	state_file.string());
@@ -333,7 +333,7 @@ int main(int argc, char** argv) {
 	tile_pump::Pump schedule({.rate_per_s = cfg->tile_rate_per_s,
 	.start_burst = event_loop::pump_start_burst,
 	.max_inflight = event_loop::pump_max_inflight});
-	// The photo chain (, ): the JSON answers get a
+	// The photo chain : the JSON answers get a
 	// TTL cache, the image bytes get only chrome's display slot (freed at
 	// the paint top when the card moves on - the ToS lifetime), and the
 	// User-Agent is the validated one carrying the contact the API asks
@@ -344,7 +344,7 @@ int main(int argc, char** argv) {
 	plane_photo_fetch::Fetcher photo_fetcher(cfg->user_agent);
 	chrome::PhotoSlot photo_slot;
 	controls::Controls controls(view, panel, sel);
-	// The tap's picking seam (): window px in, identity out. The
+	// The tap's picking seam : window px in, identity out. The
 	// anchor world pixel is map_paint's single derivation, so the tap lands
 	// on exactly the glyph the frame drew.
 	controls.set_plane_hitter([&](int x, int y) {
@@ -354,7 +354,7 @@ int main(int argc, char** argv) {
 	// The tap duration knob ( amended): the owner tunes
 	// touch_tap_ms in config; the schema validated its range already.
 	controls.set_touch_tap_ms(cfg->touch_tap_ms);
-	// The chip's rate state (): only feed advances it, so a
+	// The chip's rate state : only feed advances it, so a
 	// torn or unchanged poll shows "-- msg/s" rather than a 0/s lie. The
 	// four texts are recomputed at every paint, so in/total follows each
 	// pan and zoom frame-by-frame.

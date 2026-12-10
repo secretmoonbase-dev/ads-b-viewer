@@ -4,7 +4,7 @@
 
 namespace plane_glyph {
 
-	// The aircraft icon (): one airplane silhouette as a closed
+	// The aircraft icon : one airplane silhouette as a closed
 	// polygon outline, rotated to its heading. Pure geometry — the renderer
 	// fills and strokes it; nothing here knows about windows or SDL.
 

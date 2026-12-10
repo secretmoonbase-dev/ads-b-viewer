@@ -262,7 +262,7 @@ namespace chrome {
 		SDL_SetRenderDrawColor(renderer, band.r, band.g, band.b, 255);
 		SDL_RenderFillRectF(renderer, &strip);
 
-		// The photo slot, three states (, ): the
+		// The photo slot, three states : the
 		// decoded photo blitted through the pure fit_box letterbox, the
 		// placeholder grey while nothing shows, or - tap on the slot -
 		// the QR link-back over the same rect. The blit is plain

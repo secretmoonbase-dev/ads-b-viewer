@@ -78,7 +78,7 @@ int main() {
 	report(edge == plane_panel::Tap::select && p.selected == "AAL123",
 	"a tap just left of the card picks through the map");
 
-	// The photo slot (): a tap there toggles the QR link-back in
+	// The photo slot : a tap there toggles the QR link-back in
 	// place - the selection is kept, and a plane under the slot is not
 	// re-picked or deselected even when the hit says so. Toggle twice,
 	// back to the photo.
@@ -124,7 +124,7 @@ int main() {
 	report(old_spot == plane_panel::Tap::none && b.selected == "ZZZ" &&
 	!b.qr_visible, "with photos off the photo place is plain interior");
 
-	// close() clears identity and QR together (the gear-close branch).
+	// close clears identity and QR together (the gear-close branch).
 	b.qr_visible = true;
 	plane_panel::close(b);
 	report(!b.selected && !b.qr_visible, "close empties the panel: identity and QR");
@@ -144,7 +144,7 @@ int main() {
 	report(plane_panel::fit_box(0, 100, l.photo).w == 0,
 	"a degenerate source fits nowhere");
 
-	// qr_fit (): a 33-module matrix (a typical photo-page link)
+	// qr_fit : a 33-module matrix (a typical photo-page link)
 	// takes 4 px modules in the 264x176 slot - 41 with the quiet zone,
 	// 176/41 = 4 - and the module-plus-quiet square centers in the slot.
 	const auto q = plane_panel::qr_fit(33, l.photo);

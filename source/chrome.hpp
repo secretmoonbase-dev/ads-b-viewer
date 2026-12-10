@@ -62,7 +62,7 @@ namespace chrome {
 	void stroke_circle(SDL_Renderer* renderer, double cx, double cy,
 	double radius);
 
-	// The photo the card displays (, ): fetched JPEG
+	// The photo the card displays : fetched JPEG
 	// bytes turned into an ARGB8888 surface, converted once at decode -
 	// the lesson, never a conversion per paint. Move-only: the
 	// slot holds exactly one, and replacing or resetting the slot ends
@@ -94,18 +94,18 @@ namespace chrome {
 
 	// Decode JPEG bytes held in memory into a view: SDL_RWFromConstMem,
 	// IMG_Load_RW, one SDL_ConvertSurface - and no disk anywhere, which
-	// is the ToS (), not an optimization. Failure names what
+	// is the ToS , not an optimization. Failure names what
 	// the bytes were expected to be.
 	std::expected<PhotoView, std::string> make_photo_view(const std::string& jpeg);
 
-	// The gear chrome (): the gear button always; an open panel of
+	// The gear chrome : the gear button always; an open panel of
 	// two rows - "Tracks" and "Labels" - each with its state painted "on"
 	// or "off". Row rectangles come from toggle_panel's layout.
 	void draw_panel(SDL_Surface* canvas, SDL_Renderer* renderer,
 	const font_stb::Font& font, const toggle_panel::Layout& layout,
 	const toggle_panel::Panel& panel);
 
-	// The stats chip (, ): text widths measured with
+	// The stats chip : text widths measured with
 	// the same font the texts rasterize in, geometry from status_bar's
 	// chip_box (right edge 8 px left of layout.gear, on the gear's row),
 	// then a background_rgb pad so the texts read over any tile, an ink
@@ -118,7 +118,7 @@ namespace chrome {
 	const font_stb::Font& font, const toggle_panel::Layout& layout,
 	const status_bar::Stats& stats);
 
-	// The selection ring (, ): two 1 px amber circles
+	// The selection ring : two 1 px amber circles
 	// at 14 and 15 px - a two-px ring clearing the 20 px glyph box - about
 	// the selected aircraft's screen pixel. Drawn right after that glyph's
 	// draw_plane, so the layer order keeps it above the icon.
@@ -150,7 +150,7 @@ namespace chrome {
 	const std::string& identity, const track_store::Entry& entry,
 	color_band::Color band, const PhotoSlot& photo, bool qr_visible);
 
-	// The altitude color legend (): top-left corner, one row per
+	// The altitude color legend : top-left corner, one row per
 	// band in table order - a light pad, the band's own color as a filled
 	// swatch, and status_bar::range_label as ink text. Whether to draw it
 	// at all (coloring on) is main's call; this function never re-reads

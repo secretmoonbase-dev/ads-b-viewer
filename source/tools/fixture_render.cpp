@@ -81,7 +81,7 @@ int main(int argc, char** argv) {
 		return 1;
 	}
 
-	// SDL_CreateSurface(768, 768, SDL_GetDefaultSurfaceFormat()) - absent here
+	// SDL_CreateSurface(768, 768, SDL_GetDefaultSurfaceFormat) - absent here
 	SDL_Surface* canvas = SDL_CreateRGBSurface(0, 768, 768, 32, 0, 0, 0, 0);
 	if (canvas == nullptr) {
 		std::fprintf(stderr, "fixture_render: creating the 768x768 canvas failed: %s\n", SDL_GetError());

@@ -10,7 +10,7 @@ namespace ingest_adapter {
 
 	namespace {
 
-		// Conservatism (): a wedged dump1090 is cut off fast.
+		// Conservatism : a wedged dump1090 is cut off fast.
 		constexpr long connect_timeout_s = 2;
 		constexpr long fetch_timeout_s = 3;
 

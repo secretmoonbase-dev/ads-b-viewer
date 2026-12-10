@@ -70,7 +70,7 @@ namespace {
 	}
 
 	// Tile-ink: any fully opaque canvas word that is not the map background.
-	// background_argb() carries an alpha byte; only the RGB half is compared.
+	// background_argb carries an alpha byte; only the RGB half is compared.
 	bool is_tile_ink(const SDL_Surface* canvas, int x, int y) {
 		const unsigned int p = pixel_at(canvas, x, y);
 		const unsigned int alpha = (p >> 24) & 0xFFu;
@@ -244,7 +244,7 @@ int main() {
 	check(label_ink_pixels > 20,
 	"label glyph paints ink pixels inside its centered box");
 
-	// The stats chip and the legend (, ). Drawn here —
+	// The stats chip and the legend . Drawn here —
 	// before any draw_panel — so the gear and panel rects are still empty of
 	// chrome ink and a zero count there proves the no-overlap rule spatially
 	// (the rects are disjoint from the chip, whatever order a frame draws in).
@@ -282,7 +282,7 @@ int main() {
 	(255u << 24) | (0x40u << 16) | (0xC0u << 8) | 0x60u),
 	"the legend swatch paints its band color at the top-left row");
 
-	// The no-overlap rule (), proven before chrome draws its own
+	// The no-overlap rule , proven before chrome draws its own
 	// ink: not one exact-ink word from chip or legend lands in either rect.
 	check(count_argb(canvas->surface(), layout.gear.x, layout.gear.y,
 	layout.gear.w, layout.gear.h, ink_argb) == 0,
@@ -309,7 +309,7 @@ int main() {
 	layout.panel.y, layout.panel.w, layout.panel.h, ink_argb);
 	check(panel_ink > gear_ink, "opening the panel adds chrome ink below the gear");
 
-	// The selection ring (, ), drawn around the glyph
+	// The selection ring , drawn around the glyph
 	// already dead centre: amber words form the ring, and the glyph's own
 	// centre pixel stays red - the ring surrounds, never covers.
 	chrome::draw_highlight(canvas->renderer(), v, v.anchor_lat,
@@ -358,7 +358,7 @@ int main() {
 	side.pos.w, side.pos.h, rgb_word(chrome::card_text_rgb)) > 5,
 	"the card paints light value text in the POS cell");
 
-	// The QR link-back (): redraw the same card over the
+	// The QR link-back : redraw the same card over the
 	// first with a canned slot and qr_visible - pure encode and qr_fit
 	// paths, no network anywhere in this check. The real-shape link is
 	// ~100 chars: QR version 6, 41 modules, and qr_fit's 4-module quiet

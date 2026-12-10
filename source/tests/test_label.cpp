@@ -1,4 +1,4 @@
-// test_label.cpp - the callsign label seam (): label text selection
+// test_label.cpp - the callsign label seam : label text selection
 // (trimmed callsign, radar id fallback) and the label box placed below an
 // icon. Glyph rasterizing lives in font_stb (stb_truetype), not here.
 // Run from the project root (make test).

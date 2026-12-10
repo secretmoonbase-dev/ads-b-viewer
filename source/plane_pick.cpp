@@ -1,4 +1,4 @@
-// plane_pick.cpp - nearest-icon-center hit test (, ).
+// plane_pick.cpp - nearest-icon-center hit test .
 // Pure: it reads entries through the store's lookup interface and projects
 // with the painters' own formula; it never renders, fetches or culls.
 #include "plane_pick.hpp"

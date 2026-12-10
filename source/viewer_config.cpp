@@ -15,7 +15,7 @@ namespace viewer_config {
 
 	namespace {
 
-		// The ratified schema (): every key required, no others
+		// The ratified schema : every key required, no others
 		// accepted. Keep this list sorted for binary_search.
 		const std::array<std::string_view, 20> schema_keys = {
 			"color_bands", "coloring", "font_path", "ground_elev_ft", "height",
@@ -165,7 +165,7 @@ namespace viewer_config {
 			return *parsed;
 		}
 
-		// AGL band table (): the value belongs to color_band's grammar;
+		// AGL band table : the value belongs to color_band's grammar;
 		// parse there, prefix the key name for config-level wording.
 		std::expected<color_band::Table, std::string> bands_of(
 		const std::map<std::string, std::string>& kv,
@@ -181,7 +181,7 @@ namespace viewer_config {
 			return table;
 		}
 
-		// Label font (): absolute path, non-blank — a jailed path the
+		// Label font : absolute path, non-blank — a jailed path the
 		// renderer opens later; "is it actually a font" is the renderer's
 		// boundary check, not the schema's.
 		std::expected<std::string, std::string> font_of(

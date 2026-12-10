@@ -1,12 +1,12 @@
 // plane_photo_probe.cpp - tool: prove the photo chain end to end for one
-// hex (): plane_photo_fetch's JSON->image pump, plane_photo's
+// hex : plane_photo_fetch's JSON->image pump, plane_photo's
 // parse of the live answer, and the JPEG arriving in memory - writing
 // nothing anywhere, which is itself the check (the ToS keeps image
 // bytes off disk; a probe that writes nothing proves the chain can run
 // that way). Exit non-zero on any failure, so it belongs in the deploy
 // ritual next to the other probes.
 // The User-Agent comes from the host's real config.kv - the API's
-// contact requirement () is deployment's, and the probe
+// contact requirement is deployment's, and the probe
 // should present exactly what the app will. Optional second argument
 // overrides it, for testing a contact form before config.kv has one.
 // Usage: plane_photo_probe <radar_id> [user_agent]   e.g. a5bb1b

@@ -13,7 +13,7 @@
 
 namespace render_glue {
 
-	// The SDL shell (): classic surface API only -
+	// The SDL shell : classic surface API only -
 	// SDL_CreateRGBSurfaceWithFormat, SDL_BlitSurface, SDL_CreateSoftwareRenderer,
 	// SDL_CreateRGBSurfaceWithFormat, SDL_BlitSurface, SDL_CreateSoftwareRenderer,
 	// SDL_FreeSurface, IMG_Load. Not unit-tested (the spec's testing
@@ -29,7 +29,7 @@ namespace render_glue {
 	inline constexpr color_band::Color background_rgb{0xD8, 0xD8, 0xDC};
 	inline constexpr color_band::Color ink_rgb{0x2F, 0x3A, 0x45};
 
-	// The selection ring (): amber, the only amber on screen, so
+	// The selection ring : amber, the only amber on screen, so
 	// the ringed glyph reads at a glance over any tile.
 	inline constexpr color_band::Color highlight_rgb{0xC8, 0x8A, 0x00};
 
@@ -42,7 +42,7 @@ namespace render_glue {
 	// (schema is closed; only font_path is configurable).
 	inline constexpr int label_font_px = 14;
 
-	// The tail fade (): the oldest polyline segment at tail_alpha,
+	// The tail fade : the oldest polyline segment at tail_alpha,
 	// the newest at head_alpha, linear between.
 	inline constexpr int track_tail_alpha = 60;
 	inline constexpr int track_head_alpha = 220;
@@ -77,7 +77,7 @@ namespace render_glue {
 		// fullscreen_desktop: borderless at the desktop's own size — a
 		// Wayland compositor puts no title bar on a fullscreen toplevel
 		// (the Pi panel finding, 2026-11-01). (w, h) is then only the
-		// request; width()/height() report the window that actually opened.
+		// request; width/height report the window that actually opened.
 		enum class Mode { windowed, fullscreen_desktop };
 
 		static std::expected<Window, std::string> open(const std::string& title,
@@ -117,7 +117,7 @@ namespace render_glue {
 
 	// One track as a slate polyline, oldest-first, alpha fading from tail
 	// to head. Off-window segments are left to SDL's clipping: culling is
-	// an icon/label concern only ().
+	// an icon/label concern only .
 	void draw_tracks(SDL_Renderer* renderer, const viewport::State& v,
 	const track_store::Entry& entry);
 

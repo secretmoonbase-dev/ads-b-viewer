@@ -17,14 +17,14 @@ namespace tile_fetch {
 
 	// Thin I/O shell (ratified endpoint, 's
 	// multi pump): transfers run through libcurl multi and only progress
-	// inside pump() — nothing here sleeps or blocks on the network. Rate
+	// inside pump — nothing here sleeps or blocks on the network. Rate
 	// enforcement lives in tile_pump; this module keeps the cache: the
 	// disk index, the LRU cap, the atomic writes.
 	// Contract: zoom/tile indices are the validated viewer_config/projection
 	// contract. Not linked into make test — no network in unit tests;
 	// proven by source/tools/tile_fetch_probe against the live endpoint.
 
-	// The outcome of start(): the transfer is flying, or the tile landed
+	// The outcome of start: the transfer is flying, or the tile landed
 	// since the plan was made and no socket was touched.
 	enum class Start { started, already_cached };
 
@@ -56,7 +56,7 @@ namespace tile_fetch {
 		// Drive every flying transfer up to max_rounds rounds (perform +
 		// fdset + a zero-timeout select slice), collecting completions.
 		// Returns having completed nothing if there is nothing flying;
-		// callers drain completions with completion().
+		// callers drain completions with completion.
 		void pump(int max_rounds);
 
 		// One finished transfer, in arrival order: the tile and either its

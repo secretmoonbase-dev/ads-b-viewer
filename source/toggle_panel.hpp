@@ -2,7 +2,7 @@
 
 namespace toggle_panel {
 
-	// The single in-app chrome (): one gear-icon button that opens
+	// The single in-app chrome : one gear-icon button that opens
 	// a panel holding exactly three toggles - tracks, labels and photos
 	// (the card's photo slot, owner request 2026-11-15). Pure
 	// layout and tap handling; drawing the chrome is chrome's job.
@@ -33,7 +33,7 @@ namespace toggle_panel {
 	Layout layout_for(int window_w, int window_h);
 
 	// Panel state: which chrome is showing and where the switches sit.
-	// Main seeds the flags from config (); taps drive them live.
+	// Main seeds the flags from config ; taps drive them live.
 	// photos is the live card-slot flag: the photo chain, chrome's slot and
 	// the tap rules' carve all follow it once the loop has run (the loop
 	// also keeps config's kv word in step, writing the file on a tap).

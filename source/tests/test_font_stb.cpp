@@ -1,4 +1,4 @@
-// test_font_stb.cpp - the label font seam (): load a font file,
+// test_font_stb.cpp - the label font seam : load a font file,
 // measure text, rasterize glyph coverage. Tinting and window placement are
 // render_glue's job; this module only hands back coverage bytes. The host
 // font is the one ratified in config example.

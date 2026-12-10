@@ -97,7 +97,7 @@ namespace ingest {
 			return value.get<std::string>();
 		}
 
-		// "squawk" (): readsb emits the code as a string ("0700")
+		// "squawk" : readsb emits the code as a string ("0700")
 		// or an integer (700) depending on producer. The value is the
 		// digit string: a digit string of at most 4 digits normalizes to
 		// 4 digits (leading zeros carry the code, and the normalization
@@ -233,7 +233,7 @@ namespace ingest {
 			if (!alt_ft) {
 				return std::unexpected(alt_ft.error());
 			}
-			// gs: ground speed in knots (), or marker, or absent.
+			// gs: ground speed in knots , or marker, or absent.
 			// Every 2026-11-01 capture carries it; strictness matches alt.
 			auto ground_speed_kt = optional_number(entry, i, "gs",
 			std::string("to be a number (ground speed kt) or a no-value marker (") +
@@ -248,7 +248,7 @@ namespace ingest {
 			if (!track_deg) {
 				return std::unexpected(track_deg.error());
 			}
-			// t: ICAO type designator () — a string when readsb has
+			// t: ICAO type designator — a string when readsb has
 			// decoded BDS 6,0, a marker when it has not. "type" is readsb's
 			// address class ("adsb_icao"), a different key, never read here.
 			auto type_designator = optional_text(entry, i, "t");
@@ -312,7 +312,7 @@ namespace ingest {
 	}
 
 	std::string to_line(const Snapshot& snapshot) {
-		// Compact one-line payload, re-parseable by parse() — the JSONL seam
+		// Compact one-line payload, re-parseable by parse — the JSONL seam
 		// for --record/--replay (the replay format mirrors the snapshot). Absent fields are omitted, never
 		// emitted as null or no-value markers.
 		nlohmann::json payload;

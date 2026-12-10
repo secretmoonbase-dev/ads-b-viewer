@@ -39,7 +39,7 @@ namespace ingest {
 	// One status snapshot: the ingest unit. "now" is epoch seconds.
 	// "messages" is the receiver's cumulative counter;
 	// presence is optional, but when present it is a strict integer.
-	// It feeds the status bar's msg/s rate (); recorded files
+	// It feeds the status bar's msg/s rate ; recorded files
 	// from before it existed replay counter-less — nullopt, not zero.
 	struct Snapshot {
 		double now_secs = 0.0;

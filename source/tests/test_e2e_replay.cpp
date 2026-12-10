@@ -1,4 +1,4 @@
-// test_e2e_replay.cpp - the spec's end-to-end seam (): recorded
+// test_e2e_replay.cpp - the spec's end-to-end seam : recorded
 // JSONL fed through the replay adapter runs ingest -> track store exactly as
 // live polling would — same parse path, captured pace, final track state
 // asserted at exit. No network, no receiver, no SDL. The pace sleeps are real

@@ -18,7 +18,7 @@ namespace {
 		err.find(expectation) != std::string::npos;
 	}
 
-	// Shape taken from the 2026-11-01 live capture (); the
+	// Shape taken from the 2026-11-01 live capture ; the
 	// fixture files are gitignored, so the test carries its own copy.
 	// Unknown keys (type, alt_geom, gs, nav_qnh, mlat, rssi, ...) must
 	// pass through untouched.

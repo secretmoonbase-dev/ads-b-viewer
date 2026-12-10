@@ -28,13 +28,13 @@ namespace controls {
 	// emits far more finger events per second than the loop paints frames,
 	// and per-event map moves made the view chase the backlog — still moving
 	// after the finger stopped, zoom steps scattered across frames. So a
-	// frame drives the controls as begin_frame() -> handle() per queued
-	// event -> end_frame(): finger events only update the finger table, and
+	// frame drives the controls as begin_frame -> handle per queued
+	// event -> end_frame: finger events only update the finger table, and
 	// end_frame applies each frame's accumulated pan and pinch to the
 	// viewport exactly once. A finger pressed mid-frame contributes from its
 	// press position; one lifted mid-frame contributes up to its lift — no
 	// motion is lost, none double-applied. The caller must batch this way —
-	// handle() without begin/end_frame never moves the map for touch.
+	// handle without begin/end_frame never moves the map for touch.
 	class Controls {
 	public:
 		enum class Result { inert, changed, recentre, quit };
@@ -69,7 +69,7 @@ namespace controls {
 
 		// Applies this frame's touch pan and pinch zoom to the viewport,
 		// once: pan follows the fingers' centroid, and each zoom step anchors
-		// at that same midpoint (), so the map point between
+		// at that same midpoint , so the map point between
 		// the fingertips stays there. Result::changed when the frame moved or
 		// zoomed the map.
 		Result end_frame();
@@ -87,7 +87,7 @@ namespace controls {
 		using FingerPos = std::pair<double, double>;         // window px
 		using FingerTable = std::map<int, FingerPos>;        // by SDL finger id
 
-		// Press bookkeeping for touch tap sizing (): the
+		// Press bookkeeping for touch tap sizing : the
 		// press point and the event's own timestamp - struct fields, not
 		// SDL clock calls, so the purity contract holds. tap_ok goes
 		// false the moment a second finger joins: a pinch is never a tap.
@@ -106,7 +106,7 @@ namespace controls {
 		double spread() const;
 
 		// Midpoint of the live fingertips: for two fingers their midpoint,
-		// for more their centroid — the pinch's zoom anchor ()
+		// for more their centroid — the pinch's zoom anchor
 		// and the pan's pivot already agree on this point.
 		FingerPos pinch_midpoint() const;
 

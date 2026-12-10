@@ -2,7 +2,7 @@
 // 2026-11-01): finger events only fill the finger table; the viewport moves
 // once per frame at end_frame, pinch zoom arrives in whole steps, a finger
 // joining mid-frame never fakes a pinch, and nothing moves the map after
-// the finger lifts. Plus the tap path (): the sized
+// the finger lifts. Plus the tap path : the sized
 // touch tap through the adjudication seam - select, switch, dismiss, and
 // one panel at a time with the gear panel. controls.cpp is pure over the
 // SDL event structs, so this test hand-builds them — make test stays free
@@ -129,7 +129,7 @@ namespace {
 	// squeeze whose midpoint sits 200 px right of the window centre keeps
 	// the map point under the fingertips. The old zoom_by_steps anchored at
 	// the window centre and slid that point out from under the fingers —
-	// the panel's "still a little wonky" ().
+	// the panel's "still a little wonky" .
 	void the_pinch_zooms_about_its_midpoint() {
 		viewport::State view = make_view(); // 1000x800: centre (500, 400)
 		toggle_panel::Panel panel;

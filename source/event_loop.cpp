@@ -1,5 +1,5 @@
 // event_loop.cpp - the loop body main.cpp held (guard payment, ):
-// three steps every iteration () - event or poll deadline, then
+// three steps every iteration - event or poll deadline, then
 // the tile pump, then the frame the pump asks for. Copied verbatim from
 // main: the quit-before-end_frame rule and the recentre-and-still-running
 // write-back gate are behavior, not accidents. Glue only; the frame itself
@@ -33,7 +33,7 @@ namespace event_loop {
 		using clock = std::chrono::steady_clock;
 
 		// A documented pace, not a config key: readsb rewrites the snapshot
-		// file every second (), so the live loop polls once per
+		// file every second , so the live loop polls once per
 		// second and slices its waits this small to stay responsive to input.
 		constexpr double status_poll_secs = 1.0;
 		constexpr int event_slice_ms = 50;
@@ -42,13 +42,13 @@ namespace event_loop {
 		// the rate, start burst and inflight cap are the header's.
 		constexpr int pump_rounds_per_tick = 4;
 
-		// Tracks persist at exit and periodically while live (): at
+		// Tracks persist at exit and periodically while live : at
 		// status_poll_secs pace this is about a minute between saves.
 		constexpr int track_save_every_polls = 60;
 
 		// : file-source polling watches mtime — an unchanged file
 		// is re-parsed exactly once per change. A URL source has no mtime and
-		// always polls; a file stat failure polls too, so poll() delivers the
+		// always polls; a file stat failure polls too, so poll delivers the
 		// fail-fast message.
 		std::optional<std::filesystem::file_time_type> source_mtime(
 		const std::string& source) {
@@ -231,7 +231,7 @@ namespace event_loop {
 					}
 					else if (*started == tile_fetch::Start::already_cached) {
 						// landed between plan and admission: it is a completion, so
-						// it repaints like every other completion ().
+						// it repaints like every other completion .
 						deps.schedule.landed(tile);
 						repaint = true;
 					}
@@ -340,7 +340,7 @@ namespace event_loop {
 					else {
 						const auto started = deps.photo_fetcher.start(*want);
 						if (!started) {
-							// No libcurl under it - flying() just ruled
+							// No libcurl under it - flying just ruled
 							// out the in-flight belt - so this is real:
 							// cache the failure and let its TTL be the
 							// retry clock, never a tick-per-second storm.

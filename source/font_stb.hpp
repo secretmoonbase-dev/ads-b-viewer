@@ -9,7 +9,7 @@
 
 namespace font_stb {
 
-	// The vendored stb_truetype seam for callsign labels (). This
+	// The vendored stb_truetype seam for callsign labels . This
 	// module reads a font file and hands back coverage bytes; tinting the
 	// text and placing it on the window is render_glue's job. No kerning:
 	// glyph advances only, whole-pixel placement, documented and uniform.

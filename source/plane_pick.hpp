@@ -10,7 +10,7 @@
 
 namespace plane_pick {
 
-	// The hit test behind tapping an aircraft (, ):
+	// The hit test behind tapping an aircraft :
 	// store and viewport in, tapped identity out. Pure - and the screen
 	// position comes from the very formula every painter uses
 	// (to_world/to_screen about the anchor), so the glyph the finger lands
@@ -23,7 +23,7 @@ namespace plane_pick {
 	// decisions), so pick cannot call it itself.
 
 	// A tap belongs to the nearest icon center within this radius: the
-	// 20 px glyph plus finger slack (). Entries without a
+	// 20 px glyph plus finger slack . Entries without a
 	// position are nowhere on screen, so they can never be hit; equal
 	// distances keep the lexicographically first identity (entries iterate
 	// by identity).

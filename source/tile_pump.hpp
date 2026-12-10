@@ -11,7 +11,7 @@ namespace tile_pump {
 	// and when. A centre-out miss queue, token-bucket admission (config
 	// rate plus a bounded start burst, bankable no further), and a hard
 	// cap on concurrent transfers. Decisions only — the transfers
-	// themselves are tile_fetch's, and time enters admit() as
+	// themselves are tile_fetch's, and time enters admit as
 	// milliseconds since the pump started, so this module stays pure.
 	struct Limits {
 		double rate_per_s = 0.0;  // the validated viewer_config value (0 < r <= 60)
@@ -37,7 +37,7 @@ namespace tile_pump {
 		// rate_per_s + start_burst. Returns the queue-head tiles to start
 		// now — one token each, at most enough to fill the inflight cap.
 		// Admitted tiles count as flying from this call; the shell reports
-		// each one back with landed() or failed().
+		// each one back with landed or failed.
 		std::vector<projection::TileIndex> admit(std::int64_t now_ms);
 
 		// Completion bookkeeping, reported by the shell: a tile landed (its

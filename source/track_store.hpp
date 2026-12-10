@@ -55,7 +55,7 @@ namespace track_store {
 		std::expected<std::vector<std::string>, std::string> update(
 		const ingest::Snapshot& snapshot);
 
-		// Rehydration (): the persistence wrapper hands back saved
+		// Rehydration : the persistence wrapper hands back saved
 		// entries exactly as they were — identity, state, track, last-heard.
 		// It seeds state only; loss aging starts at the next update, and the
 		// out-of-order latch stays untouched (no snapshot has been read yet).
@@ -64,7 +64,7 @@ namespace track_store {
 
 		// Every live identity, keyed for lookup: the render pass reads both
 		// state and track from the same entry. Lookup only — loss is announced by
-		// update(), never diffed out of this map.
+		// update, never diffed out of this map.
 		const std::map<std::string, Entry>& entries() const;
 
 	private:

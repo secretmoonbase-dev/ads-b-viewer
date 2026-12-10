@@ -1,10 +1,10 @@
 // tile_fetch_probe.cpp - tool: prove the tile_fetch slice end to end against
-// the ratified endpoint () in its shape. Build
+// the ratified endpoint in its shape. Build
 // the z12 home 768x768 ring with the pure tile_ring, start all sixteen
 // transfers through a tile_pump schedule (burst 8, cap 4 — the main loop's
 // documented numbers), then spin the pump until everything has reported
 // back. Nothing in this program may block on a transfer: every spin slice
-// does a bounded pump() and drains completions. A warm pass must find all
+// does a bounded pump and drains completions. A warm pass must find all
 // sixteen cached with zero transfers started.
 // Usage: tile_fetch_probe <dir> (dir is created; use a scratch dir, the
 // probe writes real tiles there).

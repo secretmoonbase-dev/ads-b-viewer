@@ -36,13 +36,13 @@ namespace viewer_config {
 		bool coloring = false;
 		bool labels = false;
 		bool tracks = false;
-		// Aircraft photos in the stats card (, ): when
+		// Aircraft photos in the stats card : when
 		// on, user_agent must carry a contact email or URL — planespotters
 		// refuses requests without one; validated together below.
 		bool photos = false;
 		// AGL color bands, typed by color_band (: the key landed with
 		// the color module). Required even when coloring is off — the schema
-		// stays closed and uniform (); the renderer just ignores
+		// stays closed and uniform ; the renderer just ignores
 		// it then and paints neutral_rgb.
 		color_band::Table color_bands;
 		// Callsign label font (: the key landed with the label

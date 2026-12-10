@@ -1,7 +1,7 @@
 // controls.cpp - SDL event -> viewport/panel moves, frame-batched (see
 // controls.hpp for the begin/handle/end contract and why touch is batched).
 // One tap_at funnel decides what a tap means: gear panel first, then the
-// stats sidebar with the caller's hitter (, ). Pure
+// stats sidebar with the caller's hitter . Pure
 // apart from the SDL event structs it reads: no SDL runtime calls, so
 // tests feed hand-built SDL_Event structs. It never renders or fetches.
 #include "controls.hpp"
@@ -18,7 +18,7 @@ namespace controls {
 		// recenter), not a tap.
 		constexpr int drag_threshold_px = 4;
 
-		// Touch tap travel bound (): a finger press that
+		// Touch tap travel bound : a finger press that
 		// travels farther than this is a pan and never a tap. A tap's
 		// residual pan (at most this many px, applied by end_frame) is
 		// accepted jitter at the threshold - written down, not
@@ -26,7 +26,7 @@ namespace controls {
 		// set through set_touch_tap_ms (owner tuning knob, 2026-11-08).
 		constexpr double touch_tap_max_px = 15.0;
 
-		// Pi panel (): this much pinch spread change equals one
+		// Pi panel : this much pinch spread change equals one
 		// zoom step.
 		constexpr double pinch_zoom_step_px = 60.0;
 
@@ -148,7 +148,7 @@ namespace controls {
 			}
 			// The tap verdict comes before the pan bookkeeping: a sized
 			// tap is a tap, not a pan - it must not trigger the recenter
-			// write-back (). Its residual pan, at most the
+			// write-back . Its residual pan, at most the
 			// tap threshold, stays applied by end_frame - accepted jitter,
 			// written down as a ratified boundary.
 			if (sized_tap) {
@@ -156,7 +156,7 @@ namespace controls {
 				return tap_at(static_cast<int>(std::lround(lift.first)),
 				static_cast<int>(std::lround(lift.second)));
 			}
-			// same_fingers() will end this frame's pinch; the carried
+			// same_fingers will end this frame's pinch; the carried
 			// remainder survives for the next two-finger frame.
 			if (fingers_.empty() && touch_moved_) {
 				touch_moved_ = false;
@@ -174,7 +174,7 @@ namespace controls {
 		frame_open_ = false; // a second end_frame without begin would re-apply the batch
 		// Pan once per frame: the average total move of the fingers down at
 		// begin_frame or pressed during it — one finger pans exactly, two pan
-		// by their centroid (). A finger pressed mid-frame counts
+		// by their centroid . A finger pressed mid-frame counts
 		// from its press; one lifted mid-frame counts up to its lift.
 		double dx_px = 0.0;
 		double dy_px = 0.0;
@@ -203,9 +203,9 @@ namespace controls {
 		// spread change after it lands counts. A mid-frame lift ends the
 		// pinch: the frame pans up to the lift but never zooms, so a
 		// one-handed fling can't masquerade as a pinch. Each step zooms about
-		// the fingertips' midpoint (): the old window-centre
+		// the fingertips' midpoint : the old window-centre
 		// anchor scaled the map around a point the fingers weren't on, so an
-		// off-centre squeeze slid the content out from under them ().
+		// off-centre squeeze slid the content out from under them .
 		if (fingers_.size() >= 2 && same_fingers()) {
 			pinch_acc_ += spread() - frame_spread_;
 			const FingerPos mid = pinch_midpoint();
@@ -228,7 +228,7 @@ namespace controls {
 		return {e.tfinger.x * view_.window_w, e.tfinger.y * view_.window_h};
 	}
 
-	// The one adjudication seam (): the gear panel answers
+	// The one adjudication seam : the gear panel answers
 	// first - its gear closes the sidebar, its rows and dead space never
 	// reach the picker - then the sidebar's own rules, with the identity
 	// the caller's hitter finds under the tap. One panel at a time, in

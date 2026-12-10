@@ -1,6 +1,6 @@
 #pragma once
 
-// qrcode.hpp - QR encoding, pure (, ): text in, a
+// qrcode.hpp - QR encoding, pure : text in, a
 // module matrix out, for the stats card's photo-page link-back. The
 // encoder itself is vendored upstream (source/third_party/nayuki, MIT);
 // this module is the thin house seam: std::optional out, exceptions stop

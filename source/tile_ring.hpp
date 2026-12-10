@@ -17,7 +17,7 @@ namespace tile_ring {
 	std::vector<projection::TileIndex> select(
 	double anchor_lat, double anchor_lon, int zoom, int window_w, int window_h);
 
-	// The fetch plan (): ring tiles not in 'have', in ring order.
+	// The fetch plan : ring tiles not in 'have', in ring order.
 	std::vector<projection::TileIndex> missing(
 	const std::vector<projection::TileIndex>& ring,
 	const std::vector<projection::TileIndex>& have);

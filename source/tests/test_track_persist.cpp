@@ -1,4 +1,4 @@
-// test_track_persist.cpp - the reboot seam (): a track store saved
+// test_track_persist.cpp - the reboot seam : a track store saved
 // atomically to a flat file and loaded back keeps identity, state, track
 // points and last-heard, so loss aging continues across a reboot; a corrupt
 // file is refused with an actionable message and left in place for manual

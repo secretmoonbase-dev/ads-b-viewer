@@ -15,7 +15,7 @@ namespace status_bar {
 
 		// The chip's own chrome constants, px: inner text padding, and the gap
 		// to the gear - toggle_panel's documented 8 px gap, so chip and gear
-		// read as one row of chrome ().
+		// read as one row of chrome .
 		constexpr int chip_pad_px = 8;
 		constexpr int gear_to_chip_gap_px = 8;
 

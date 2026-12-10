@@ -57,7 +57,7 @@ int main() {
 	// lesson. status_bar itself never reads a wall clock.
 	::setenv("TZ", "UTC", 1);
 	::tzset();
-	// sample (): state in, state out; every accepted snapshot
+	// sample : state in, state out; every accepted snapshot
 	// rebaselines, so a poisoned pair spoils one pair, not the run.
 	{
 		// Steady stream: 6 messages over 1 measured second.
@@ -127,7 +127,7 @@ int main() {
 		report(stats.freshest_text == "no fix data", "no fix ages yet: it says so");
 	}
 	{
-		// in/total (): aircraft with a position are the whole
+		// in/total : aircraft with a position are the whole
 		// denominator; the numerator is those inside the viewport. The
 		// anchor-centred plane is in, 30 degrees north is out, and a
 		// position-less entry belongs to neither count. freshest is the
@@ -185,7 +185,7 @@ int main() {
 		"the degenerate both-open band reads all ft");
 	}
 
-	// chip_box (): the bar rides the gear's row, its right edge
+	// chip_box : the bar rides the gear's row, its right edge
 	// 8 px left of the gear, texts padded and gapped inside, gear unmoved.
 	{
 		const toggle_panel::Layout chrome = toggle_panel::layout_for(768, 768);

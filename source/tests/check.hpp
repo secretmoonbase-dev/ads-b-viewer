@@ -7,7 +7,7 @@ namespace check {
 
 	// The harness every test binary shares: report each check, print one line,
 	// exit with the failure count. One main per binary, so one counter per binary.
-	// Test files pull it in with `using check::report;` and keep calling report().
+	// Test files pull it in with `using check::report;` and keep calling report.
 	inline int failures = 0;
 
 	inline void report(bool ok, const char* what) {

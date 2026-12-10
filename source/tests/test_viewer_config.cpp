@@ -21,9 +21,9 @@ namespace {
 			{"user_agent", "ads-b-viewer/0.1"},
 			{"coloring", "on"}, {"labels", "off"}, {"tracks", "on"},
 			{"photos", "off"},
-			// color_bands lands with the color module ().
+			// color_bands lands with the color module .
 			{"color_bands", "0:8000=#4A90D9,8000:18000=#50C878,18000:=#FFD23F"},
-			// font_path lands with the label module ().
+			// font_path lands with the label module .
 			{"font_path", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"},
 		};
 	}
@@ -53,7 +53,7 @@ int main() {
 		report(!ok->photos, "photos off passes with a contact-less UA");
 		report(ok->status_url ==
 		"http://localhost:8080/skydata/aircraft.json", "status_url kept");
-		// The band table is typed by the time config hands it over ().
+		// The band table is typed by the time config hands it over .
 		report(ok->color_bands.size() == 3 &&
 		ok->color_bands[0].lo_ft == 0 && ok->color_bands[0].hi_ft == 8000 &&
 		ok->color_bands[0].color.r == 0x4A && ok->color_bands[0].color.g == 0x90 &&

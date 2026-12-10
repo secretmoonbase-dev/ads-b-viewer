@@ -2,7 +2,7 @@
 
 // plane_photo_fetch.hpp - the photo card's transfer shell:
 // The same libcurl multi pump as tile_fetch -
-// transfers only advance inside pump(), nothing here blocks -
+// transfers only advance inside pump, nothing here blocks -
 // with the whole disk-store half absent: the ToS forbids caching image
 // bytes, so they travel through memory and die with the card.
 // Not linked into make test (network = no unit test, the tile_fetch
@@ -71,7 +71,7 @@ namespace plane_photo_fetch {
 		int inflight() const; // chains flying (each counts once, per stage)
 
 		// Is this aircraft's chain already flying? The event loop gates its
-		// requests on this - the start() belt stays a belt, not a daily
+		// requests on this - the start belt stays a belt, not a daily
 		// error report.
 		bool flying(const std::string& radar_id) const;
 

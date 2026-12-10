@@ -1,5 +1,5 @@
 // plane_photo.cpp - the planespotters answer's parse and its cache
-// (, ). Pure: nlohmann reads the JSON the way
+// . Pure: nlohmann reads the JSON the way
 // ingest reads the status snapshot (non-throwing at the boundary), and
 // the cache is a map plus the caller's clock - no curl, no SDL, no
 // wall-clock calls anywhere.

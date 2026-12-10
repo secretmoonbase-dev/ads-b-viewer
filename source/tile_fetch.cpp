@@ -15,7 +15,7 @@ namespace tile_fetch {
 
 	namespace {
 
-		// The only ratified tile source ().
+		// The only ratified tile source .
 		constexpr const char* endpoint = "https://tile.openstreetmap.org";
 		// Conservatism: a wedged tile server is cut off quickly.
 		constexpr long connect_timeout_s = 5;

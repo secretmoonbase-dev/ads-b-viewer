@@ -115,7 +115,7 @@ int main() {
 		report(store.entries().empty(), "plane and track drop together");
 	}
 
-	// Last-heard is "now - seen" (): an aircraft still listed in
+	// Last-heard is "now - seen" : an aircraft still listed in
 	// the snapshot but stale past the window ages out with its trail, and a
 	// missing "seen" counts as heard now rather than unheard forever.
 	{

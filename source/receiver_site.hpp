@@ -14,7 +14,7 @@ namespace receiver_site {
 	// flag may lead) inside readsb's EnvironmentFile text — the stack's
 	// spelling, quotes included. One ratified shape: `--lat=<v>` deliberately
 	// does not parse. Anything else answers nullopt; the caller decides the
-	// stand-in ().
+	// stand-in .
 	std::optional<Site> parse(std::string_view text);
 
 	// Thin read: the EnvironmentFile at path. Unreadable or absent answers

@@ -8,7 +8,7 @@ namespace {
 	using check::report;
 	using projection::TileIndex;
 
-	// Ratified shape (): token-bucket admission at the config
+	// Ratified shape : token-bucket admission at the config
 	// rate with a bounded start burst, in-flight cap 4. Every expectation
 	// below is worked by hand from that contract, not recomputed the way the
 	// module does it.

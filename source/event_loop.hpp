@@ -44,18 +44,18 @@ namespace toggle_panel {
 
 namespace event_loop {
 
-	// The pump's OSM courtesy constants (): admission runs at
+	// The pump's OSM courtesy constants : admission runs at
 	// the config rate plus this start burst - bankable no further - with at
 	// most this many transfers concurrent. main builds the Pump with them;
 	// the loop drives it. OSM courtesy lives here, not in tile_fetch.
 	inline constexpr double pump_start_burst = 8.0;
 	inline constexpr int pump_max_inflight = 4;
 
-	// Everything run() touches, by reference (main owns the lifetimes): the
+	// Everything run touches, by reference (main owns the lifetimes): the
 	// loop's collaborators, the two config paths its write-backs need, the
 	// accepted status source, and main's closures - feed (one snapshot into
 	// the store, record, repaint) and paint (one composited frame). The
-	// photo half (, ) is the tapped identity's panel,
+	// photo half is the tapped identity's panel,
 	// the JSON answer cache, the chain fetcher, and chrome's display slot
 	// the completions fill; the loop drives it while the settings panel's
 	// photos flag is on - the live state a row tap flips (owner request,
@@ -86,7 +86,7 @@ namespace event_loop {
 	void run(Deps& deps);
 
 	// : the state file lands atomically; a torn save can never
-	// become it. Failure is reported, never silent. run() calls it on the
+	// become it. Failure is reported, never silent. run calls it on the
 	// save cadence; main calls it at exit.
 	void save_tracks(const track_store::Store& store,
 	const std::filesystem::path& state_file);

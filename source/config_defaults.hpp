@@ -7,7 +7,7 @@
 #include <string>
 
 namespace config_defaults {
-	// The built-in first-run table (): used only when the
+	// The built-in first-run table : used only when the
 	// config file is missing, and echoed at startup — never silent. It
 	// carries every key of the closed schema; test_config_defaults runs it
 	// through viewer_config::validate, so the defaults can never drift from

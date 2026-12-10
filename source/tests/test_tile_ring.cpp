@@ -36,7 +36,7 @@ int main() {
 		report(home_ring_768(12) == want, "z12 home fixture: 16 tiles, row-major, top-left first");
 	}
 
-	// The fetch plan (): ring tiles the cache already holds are not
+	// The fetch plan : ring tiles the cache already holds are not
 	// fetched; the rest are listed in ring order. Holding the nine fixture
 	// tiles, seven stay missing: the y=1589 row and the x=988 column.
 	{
@@ -54,7 +54,7 @@ int main() {
 		"fetch plan: cached tiles skipped, the rest in ring order");
 	}
 
-	// Ring covers the viewport at every clamped zoom level (): checked
+	// Ring covers the viewport at every clamped zoom level : checked
 	// through the projection round-trip — the ring starts at the top-left
 	// pixel's tile, ends at the bottom-right pixel's tile, is contiguous and
 	// gapless, and adds no margin beyond them.
