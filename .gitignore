@@ -16,5 +16,5 @@ fixtures/stitched.*
 .vscode/
 *.swp
 
-# the project vault — local design history, never published (Decision 0020)
+# the project vault — local design history, never published
 ads-b-viewer/

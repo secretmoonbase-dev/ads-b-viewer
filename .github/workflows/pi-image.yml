@@ -59,22 +59,23 @@ jobs:
             echo "the .img.xz below; write the card, boot the Pi with a panel attached."
             echo
             echo "First boot: tty1 autologins, labwc starts, the viewer opens fullscreen."
-            echo "The card carries no config.kv on purpose: the viewer echoes the miss to"
-            echo "/home/pi/ads-b-viewer.log and boots Decision 0017's built-in defaults"
-            echo "(site from readsb's /etc/default/readsb when the receiver stack is"
-            echo "installed, else the Minneapolis stand-in). Pan to your site and lift:"
-            echo "home is written to the card atomically (story 9). Pan, pinch, tap a"
+            echo "The card carries no config.kv on purpose: the viewer logs that miss to"
+            echo "/home/pi/ads-b-viewer.log and boots on built-in defaults (the site"
+            echo "comes from readsb's /etc/default/readsb when the receiver stack is"
+            echo "installed, else a Minneapolis, MN stand-in). Pan to your site and"
+            echo "lift: home is written to the card atomically. Pan, pinch, tap a"
             echo "plane for its card."
             echo
             echo "Default user pi / raspberry (console autologin needs no password; ssh is"
             echo "closed as Raspberry Pi OS ships it — set a password before putting this"
             echo "card on a network you do not own). Live aircraft need the receiver stack"
-            echo "(the tar1090/readsb install the operator runs); the viewer picks up"
+            echo "(a readsb/dump1090 receiver-stack install); the viewer picks up"
             echo "/run/readsb/aircraft.json with no config."
             echo
             echo "Not hardware-tested in CI (no Pi in a GitHub runner): the kiosk wiring is"
-            echo "the manually proven Pi recipe restated in tools/pi-image/overlay. The"
-            echo "suite gate + native arm64 build + first real card are the checks."
+            echo "restated as reviewable files in tools/pi-image/overlay. The suite gate,"
+            echo "native arm64 build, and checksummed image are what CI proves; booting"
+            echo "the panel is the user's confirmation step."
             echo
             echo 'sha256 of the image:'
             echo
