@@ -48,10 +48,20 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          curl -sf -o /dev/null -X DELETE \
+          # No DELETE route on the by-tag endpoint: resolve the release id
+          # from the tag first (404 on the first run: nothing to retire),
+          # then delete by id. Deliberately no catch-all here — a failed
+          # retire must turn the run red, not republish a stale body.
+          REL_ID=$(curl -sf \
             -H "Authorization: Bearer $GITHUB_TOKEN" \
             "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/pi-image" \
-            || true
+            | python3 -Ic 'import json,sys; print(json.load(sys.stdin)["id"])' \
+            2>/dev/null) || REL_ID=""
+          if [ -n "$REL_ID" ]; then
+            curl -sf -o /dev/null -X DELETE \
+              -H "Authorization: Bearer $GITHUB_TOKEN" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/$REL_ID"
+          fi
 
       - name: Point the pi-image tag at this commit
         # A rolling release: one release, always this commit.
