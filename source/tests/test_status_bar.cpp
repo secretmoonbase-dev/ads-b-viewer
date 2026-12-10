@@ -12,7 +12,7 @@ namespace {
 
 	using check::report;
 
-	// The config defaults ratified in 0006, same home as test_viewport:
+	// The ratified config defaults, same home as test_viewport:
 	// zoom 12 in a 768 px window, so in_viewport sees a known frame.
 	const double home_lat = 37.21;
 	const double home_lon = -93.29;
@@ -30,7 +30,7 @@ namespace {
 	}
 
 	// Hand-built aircraft in the store's input type: identity through
-	// ingest's own rule (0005). lat/lon stay absent unless the caller sets
+	// ingest's own rule. lat/lon stay absent unless the caller sets
 	// them - the store accepts a position-less entry.
 	ingest::Aircraft plane(const std::string& id, double seen_secs) {
 		ingest::Aircraft ac;
@@ -57,7 +57,7 @@ int main() {
 	// lesson. status_bar itself never reads a wall clock.
 	::setenv("TZ", "UTC", 1);
 	::tzset();
-	// sample (Issue 06): state in, state out; every accepted snapshot
+	// sample (): state in, state out; every accepted snapshot
 	// rebaselines, so a poisoned pair spoils one pair, not the run.
 	{
 		// Steady stream: 6 messages over 1 measured second.
@@ -98,7 +98,7 @@ int main() {
 		"the first counter only rebaselines: there is no earlier pair");
 	}
 	{
-		// Counter absent on the new side (pre-counter recorded file, 0010).
+		// Counter absent on the new side (pre-counter recorded file).
 		const status_bar::Msg_rate prev{.messages = 1000, .now_secs = 100.0};
 		const ingest::Snapshot snap{.now_secs = 101.0};
 		const auto rate = status_bar::sample(prev, snap);
@@ -127,7 +127,7 @@ int main() {
 		report(stats.freshest_text == "no fix data", "no fix ages yet: it says so");
 	}
 	{
-		// in/total (Issue 06): aircraft with a position are the whole
+		// in/total (): aircraft with a position are the whole
 		// denominator; the numerator is those inside the viewport. The
 		// anchor-centred plane is in, 30 degrees north is out, and a
 		// position-less entry belongs to neither count. freshest is the
@@ -185,7 +185,7 @@ int main() {
 		"the degenerate both-open band reads all ft");
 	}
 
-	// chip_box (Decision 0014): the bar rides the gear's row, its right edge
+	// chip_box (): the bar rides the gear's row, its right edge
 	// 8 px left of the gear, texts padded and gapped inside, gear unmoved.
 	{
 		const toggle_panel::Layout chrome = toggle_panel::layout_for(768, 768);

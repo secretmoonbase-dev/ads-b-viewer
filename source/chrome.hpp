@@ -2,8 +2,8 @@
 
 // chrome - the on-screen chrome draws: the gear button and its panel, the
 // stats chip, the altitude legend, the stats card, the selection ring
-// (Decision 0015: overlays, not windows). These were render_glue's draws;
-// [[Design/Module Size Guards]] named this extraction and Issue 12's card
+// (: overlays, not windows). These were render_glue's draws;
+// The size guard named this extraction and card
 // redesign is the change that pays it. SDL shell like render_glue - never
 // linked into make test; source/tools/render_probe proves them with pixel
 // counts. The palette words are render_glue's documented constants.
@@ -26,7 +26,7 @@
 
 namespace chrome {
 
-	// The dark stats card's palette (Issue 12, the tar1090-style card):
+	// The dark stats card's palette (, the tar1090-style card):
 	// documented words, like render_glue's - the probe counts exact pixels,
 	// so these are the same constants it expects. The card fills opaque so
 	// its words survive whatever tile was underneath; the strip is the
@@ -62,9 +62,9 @@ namespace chrome {
 	void stroke_circle(SDL_Renderer* renderer, double cx, double cy,
 	double radius);
 
-	// The photo the card displays (Issue 12, Decision 0016): fetched JPEG
+	// The photo the card displays (, ): fetched JPEG
 	// bytes turned into an ARGB8888 surface, converted once at decode -
-	// the Issue 09 lesson, never a conversion per paint. Move-only: the
+	// the lesson, never a conversion per paint. Move-only: the
 	// slot holds exactly one, and replacing or resetting the slot ends
 	// the old surface. make_photo_view is that decode boundary, so the
 	// event loop can hand over bytes and stay pixel-blind.
@@ -94,18 +94,18 @@ namespace chrome {
 
 	// Decode JPEG bytes held in memory into a view: SDL_RWFromConstMem,
 	// IMG_Load_RW, one SDL_ConvertSurface - and no disk anywhere, which
-	// is the ToS (Decision 0016), not an optimization. Failure names what
+	// is the ToS (), not an optimization. Failure names what
 	// the bytes were expected to be.
 	std::expected<PhotoView, std::string> make_photo_view(const std::string& jpeg);
 
-	// The gear chrome (story 31): the gear button always; an open panel of
+	// The gear chrome (): the gear button always; an open panel of
 	// two rows - "Tracks" and "Labels" - each with its state painted "on"
 	// or "off". Row rectangles come from toggle_panel's layout.
 	void draw_panel(SDL_Surface* canvas, SDL_Renderer* renderer,
 	const font_stb::Font& font, const toggle_panel::Layout& layout,
 	const toggle_panel::Panel& panel);
 
-	// The stats chip (Issue 06, Decision 0014): text widths measured with
+	// The stats chip (, ): text widths measured with
 	// the same font the texts rasterize in, geometry from status_bar's
 	// chip_box (right edge 8 px left of layout.gear, on the gear's row),
 	// then a background_rgb pad so the texts read over any tile, an ink
@@ -118,14 +118,14 @@ namespace chrome {
 	const font_stb::Font& font, const toggle_panel::Layout& layout,
 	const status_bar::Stats& stats);
 
-	// The selection ring (Issue 11, Decision 0015): two 1 px amber circles
+	// The selection ring (, ): two 1 px amber circles
 	// at 14 and 15 px - a two-px ring clearing the 20 px glyph box - about
 	// the selected aircraft's screen pixel. Drawn right after that glyph's
 	// draw_plane, so the layer order keeps it above the icon.
 	void draw_highlight(SDL_Renderer* renderer, const viewport::State& v,
 	double lat, double lon);
 
-	// The stats card (Issue 11, Decision 0015; Issue 12's dark tar1090-
+	// The stats card (, ; dark tar1090-
 	// style redesign): the plane_panel layout's navy card with an outline
 	// one shade lighter, a band-color strip flush at its top - the same
 	// color the aircraft's icon wears, passed in, never recomputed here -
@@ -135,9 +135,9 @@ namespace chrome {
 	// placeholder grey while none shows, or the QR link-back when
 	// qr_visible - the same rect either way), the credit/cue strip
 	// (photographer left when there is one, the link cue right - both
-	// Decision 0016 requirements, so they are drawn, not optional), and
-	// the stat grid: muted labels, light values, "--" for absent (0014's
-	// precedent), never a glyph the host font may not own ("deg", never
+	// requirements, so they are drawn, not optional), and
+	// the stat grid: muted labels, light values, "--" for absent,
+	// never a glyph the host font may not own ("deg", never
 	// a degree sign). The QR itself is encoded per paint through the pure
 	// qrcode seam (cheap at these sizes); below 2 px/module or an
 	// unencodable link it degrades visibly to the link's host, never a
@@ -150,7 +150,7 @@ namespace chrome {
 	const std::string& identity, const track_store::Entry& entry,
 	color_band::Color band, const PhotoSlot& photo, bool qr_visible);
 
-	// The altitude color legend (Issue 06): top-left corner, one row per
+	// The altitude color legend (): top-left corner, one row per
 	// band in table order - a light pad, the band's own color as a filled
 	// swatch, and status_bar::range_label as ink text. Whether to draw it
 	// at all (coloring on) is main's call; this function never re-reads

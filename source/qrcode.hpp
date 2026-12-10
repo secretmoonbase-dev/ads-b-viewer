@@ -1,6 +1,6 @@
 #pragma once
 
-// qrcode.hpp - QR encoding, pure (Issue 12, Decision 0016): text in, a
+// qrcode.hpp - QR encoding, pure (, ): text in, a
 // module matrix out, for the stats card's photo-page link-back. The
 // encoder itself is vendored upstream (source/third_party/nayuki, MIT);
 // this module is the thin house seam: std::optional out, exceptions stop
@@ -25,7 +25,7 @@ namespace qrcode {
 	// that fits (QR's own rule; encodeText picks the most compact mode).
 	// nullopt when the text cannot be encoded at all - too long even for
 	// version 40 - and the caller degrades visibly, never silently
-	// truncates a link (Decision 0016's link back has to be honest).
+	// truncates a link (link back has to be honest).
 	std::optional<Bitmap> encode(const std::string& text);
 
 }

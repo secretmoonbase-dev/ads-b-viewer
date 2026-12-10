@@ -1,6 +1,6 @@
 // render_probe.cpp - tool: proves render_glue end-to-end with pixel counts,
-// the Plan 02 fixture pattern (SDL glue is not unit-tested - spec's testing
-// decisions). A 768x768 canvas is built from the nine fixtures/tiles/12 PNGs
+// the recorded fixture pattern (SDL glue is not unit-tested - spec's
+// testing policy). A 768x768 canvas is built from the nine fixtures/tiles/12 PNGs
 // via tile_fetch's cache seam (the fixture dir IS a cache dir layout), the
 // home ring pixel (430, 330) is asserted to land at the window centre, a
 // polyline is drawn through it, a red airplane glyph is filled there, a
@@ -78,9 +78,9 @@ namespace {
 		(p & 0x00FFFFFFu) != (render_glue::background_argb() & 0x00FFFFFFu);
 	}
 
-	// The home anchor that puts the Plan 02 ring pixel (430, 330) - world
+	// The home anchor that puts the fixture ring pixel (430, 330) - world
 	// pixel (986*256 + 174, 1591*256 + 74), inside tile (986, 1591) - at the
-	// centre of a 768x768 window. Independent worked numbers from Plan 02.
+	// centre of a 768x768 window. Independent worked numbers.
 	viewport::State home_state() {
 		const projection::WorldPixel home_world{986.0 * 256.0 + 174.0,
 		1591.0 * 256.0 + 74.0};
@@ -125,7 +125,7 @@ int main() {
 
 	// Tiles through the fetcher's cache seam: fixtures/tiles is laid out
 	// exactly like a cache dir, so all nine opens index as disk hits and the
-	// probe touches no network (Decision 0011: Fetcher is pure cache, no rate).
+	// probe touches no network (: Fetcher is pure cache, no rate).
 	tile_fetch::Fetcher fetcher("fixtures/tiles", 512, "ads-b-viewer render_probe");
 	map_paint::draw_tiles(canvas->surface(), v, fetcher);
 	check(is_tile_ink(canvas->surface(), 10, 10),
@@ -244,7 +244,7 @@ int main() {
 	check(label_ink_pixels > 20,
 	"label glyph paints ink pixels inside its centered box");
 
-	// The stats chip and the legend (Issue 06, Decision 0014). Drawn here —
+	// The stats chip and the legend (, ). Drawn here —
 	// before any draw_panel — so the gear and panel rects are still empty of
 	// chrome ink and a zero count there proves the no-overlap rule spatially
 	// (the rects are disjoint from the chip, whatever order a frame draws in).
@@ -282,7 +282,7 @@ int main() {
 	(255u << 24) | (0x40u << 16) | (0xC0u << 8) | 0x60u),
 	"the legend swatch paints its band color at the top-left row");
 
-	// The no-overlap rule (Decision 0014), proven before chrome draws its own
+	// The no-overlap rule (), proven before chrome draws its own
 	// ink: not one exact-ink word from chip or legend lands in either rect.
 	check(count_argb(canvas->surface(), layout.gear.x, layout.gear.y,
 	layout.gear.w, layout.gear.h, ink_argb) == 0,
@@ -309,7 +309,7 @@ int main() {
 	layout.panel.y, layout.panel.w, layout.panel.h, ink_argb);
 	check(panel_ink > gear_ink, "opening the panel adds chrome ink below the gear");
 
-	// The selection ring (Issue 11, Decision 0015), drawn around the glyph
+	// The selection ring (, ), drawn around the glyph
 	// already dead centre: amber words form the ring, and the glyph's own
 	// centre pixel stays red - the ring surrounds, never covers.
 	chrome::draw_highlight(canvas->renderer(), v, v.anchor_lat,
@@ -322,7 +322,7 @@ int main() {
 	check(pixel_is(canvas->surface(), 384, 384, red_argb),
 	"the ring leaves the glyph's centre pixel its own color");
 
-	// The stats card (Issue 12's dark redesign): photos-on 280x372 at
+	// The stats card (dark redesign): photos-on 280x372 at
 	// (476,56) on this 768 px canvas. The strip's centre pixel is the
 	// exact band word - the color passed in, not recomputed; the card's
 	// navy word sits over the tiles already drawn there, because the fill
@@ -358,7 +358,7 @@ int main() {
 	side.pos.w, side.pos.h, rgb_word(chrome::card_text_rgb)) > 5,
 	"the card paints light value text in the POS cell");
 
-	// The QR link-back (Decision 0016): redraw the same card over the
+	// The QR link-back (): redraw the same card over the
 	// first with a canned slot and qr_visible - pure encode and qr_fit
 	// paths, no network anywhere in this check. The real-shape link is
 	// ~100 chars: QR version 6, 41 modules, and qr_fit's 4-module quiet

@@ -1,6 +1,6 @@
 // map_paint.cpp - the tile painter (see map_paint.hpp for the contract).
 // Extracted verbatim from render_glue.cpp's draw_tiles (guard payment,
-// Issue 06): same blit logic, only the module name in the stderr messages
+// ): same blit logic, only the module name in the stderr messages
 // changed. No SDL window knowledge here - a canvas surface is enough.
 #include "map_paint.hpp"
 
@@ -31,7 +31,7 @@ namespace map_paint {
 		for (const projection::TileIndex& tile : ring) {
 			// Cache hit paints exact; a hole paints its nearest cached
 			// ancestor's matching source square scaled up. No ancestor:
-			// the background already stands - the documented hole (0011).
+			// the background already stands - the documented hole.
 			const bool exact = fetcher.have().contains(tile);
 			const std::optional<tile_fill::Fill> fill = exact
 			? std::nullopt
@@ -43,7 +43,7 @@ namespace map_paint {
 			const auto path = fetcher.cached(source);
 			if (!path) {
 				// Indexed but unreadable stays background: the frame
-				// survives, the message names the tile (story 29's spirit
+				// survives, the message names the tile (spirit
 				// at the map edge).
 				std::fprintf(stderr, "map_paint: tile z%d/%d/%d: %s\n",
 				tile.z, tile.x, tile.y, path.error().c_str());
@@ -88,7 +88,7 @@ namespace map_paint {
 				painted = converted;
 			}
 			// Exact hits blit 1:1; an overscale fill scales the ancestor's
-			// source square up to the hole (SDL_BlitScaled, accepted 0011).
+			// source square up to the hole (SDL_BlitScaled accepted).
 			const int blitted = fill != std::nullopt
 			? SDL_BlitScaled(painted, &src, canvas, &dst)
 			: SDL_BlitSurface(painted, nullptr, canvas, &dst);

@@ -15,7 +15,7 @@
 
 namespace tile_fetch {
 
-	// Thin I/O shell (Decision 0008's ratified endpoint, Decision 0011's
+	// Thin I/O shell (ratified endpoint, 's
 	// multi pump): transfers run through libcurl multi and only progress
 	// inside pump() — nothing here sleeps or blocks on the network. Rate
 	// enforcement lives in tile_pump; this module keeps the cache: the

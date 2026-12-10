@@ -11,9 +11,9 @@
 # What the card ends up running (the manual Pi recipe, restated in files):
 #   - getty autologin as pi on tty1 (overlay drop-in), tty1 guard starts labwc
 #   - labwc autostart launches /opt/ads-b-viewer/ads-b-viewer --fullscreen
-#   - no config.kv on the card: the viewer echoes the miss and boots Decision
-#     0017's defaults (site from /etc/default/readsb if the receiver stack is
-#     installed, else the stand-in); one pan + lift writes home (story 9)
+#   - no config.kv on the card: the viewer logs the miss and boots on
+#     built-in defaults (site from /etc/default/readsb if the receiver stack is
+#     installed, else the stand-in); one pan + lift writes home
 set -euo pipefail
 
 APP_BINARY=${1:?usage: make-image.sh <built-binary> <out-dir>}

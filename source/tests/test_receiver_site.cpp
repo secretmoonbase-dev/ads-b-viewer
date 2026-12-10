@@ -1,4 +1,4 @@
-// test_receiver_site.cpp — Decision 0017's site parse: the stack's
+// test_receiver_site.cpp — site parse: the stack's
 // EnvironmentFile spelling (verified on both hosts) must yield the pair;
 // malformed, missing, or out-of-range spellings must answer nullopt, not a
 // guess — the caller's stand-in only ever speaks when there is no site.

@@ -110,7 +110,7 @@ namespace config_kv {
 	std::expected<void, std::string> save(
 	const std::map<std::string, std::string>& entries, const std::filesystem::path& path)
 	{
-		// Atomic write (0004): temp, then rename. A torn save can never
+		// Atomic write: temp, then rename. A torn save can never
 		// become the config file.
 		const std::filesystem::path temp = path.string() + ".tmp";
 		std::ofstream out(temp);

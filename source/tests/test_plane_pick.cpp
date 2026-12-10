@@ -1,5 +1,5 @@
-// test_plane_pick.cpp - the tapped-aircraft hit test (Issue 11, Decision
-// 0015): nearest icon center within 24 px, position-less entries unhittable,
+// test_plane_pick.cpp - the tapped-aircraft hit test:
+// nearest icon center within 24 px, position-less entries unhittable,
 // ties break lexicographically. The anchor handed to pick is the test's own
 // to_world of the viewport's anchor - the same single derivation the app
 // passes in through map_paint::anchor_world (SDL shell, so not linked here).

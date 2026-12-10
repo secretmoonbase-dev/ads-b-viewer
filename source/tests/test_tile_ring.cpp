@@ -9,7 +9,7 @@ namespace {
 	using check::report;
 	using Tile = projection::TileIndex;
 
-	// The Plan 02 fixture home (independent source: the vault's recorded z12
+	// Fixture home (independent source: the recorded z12
 	// home tile 986/1591 at world px 986.678 / 1591.288), and the fixture's
 	// nine downloaded tiles 985..987 x 1590..1592.
 	const double home_lat = 37.21;
@@ -36,7 +36,7 @@ int main() {
 		report(home_ring_768(12) == want, "z12 home fixture: 16 tiles, row-major, top-left first");
 	}
 
-	// The fetch plan (story 13): ring tiles the cache already holds are not
+	// The fetch plan (): ring tiles the cache already holds are not
 	// fetched; the rest are listed in ring order. Holding the nine fixture
 	// tiles, seven stay missing: the y=1589 row and the x=988 column.
 	{
@@ -54,7 +54,7 @@ int main() {
 		"fetch plan: cached tiles skipped, the rest in ring order");
 	}
 
-	// Ring covers the viewport at every clamped zoom level (story 6): checked
+	// Ring covers the viewport at every clamped zoom level (): checked
 	// through the projection round-trip — the ring starts at the top-left
 	// pixel's tile, ends at the bottom-right pixel's tile, is contiguous and
 	// gapless, and adds no margin beyond them.

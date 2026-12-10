@@ -1,4 +1,4 @@
-// test_label.cpp - the callsign label seam (story 18): label text selection
+// test_label.cpp - the callsign label seam (): label text selection
 // (trimmed callsign, radar id fallback) and the label box placed below an
 // icon. Glyph rasterizing lives in font_stb (stb_truetype), not here.
 // Run from the project root (make test).
@@ -24,7 +24,7 @@ int main() {
 	report(label::text_of("EDGE01", "AAA11") == "EDGE01",
 	"callsign wins over radar id when both are present");
 
-	// Story 18: the label hangs below the icon, centered on its column, at a
+	// : the label hangs below the icon, centered on its column, at a
 	// fixed gap. Worked example: 24x24 icon at (100, 100), 40x12 label =>
 	// x = 100 + 12 - 20 = 92, y = 100 + 24 + 4 = 128.
 	const label::Box icon{100, 100, 24, 24};

@@ -8,7 +8,7 @@
 
 namespace color_band {
 
-	// The AGL color band table (stories 16-17, Decision 0006): a discrete
+	// The AGL color band table (stories 16-17, ): a discrete
 	// config table mapping altitude above ground level — alt - ground_elev_ft,
 	// the Glossary's AGL — to an icon color.
 
@@ -34,7 +34,7 @@ namespace color_band {
 	// Sorted ascending, no gaps required, no overlap: enforced by parse_table.
 	using Table = std::vector<Band>;
 
-	// Story 17: with coloring off — or with no altitude at all — icons take
+	// : with coloring off — or with no altitude at all — icons take
 	// this one neutral color (CSS slategray, the same quiet family as tracks).
 	inline constexpr Color neutral_rgb{0x70, 0x80, 0x90};
 

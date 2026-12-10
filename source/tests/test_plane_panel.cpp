@@ -1,5 +1,5 @@
 // test_plane_panel.cpp - the stats card's geometry and tap rules
-// (Issue 11, Decision 0015; Issue 12's geometry v2: the photo slot and
+// (, ; geometry v2: the photo slot and
 // its QR toggle, the letterbox fit, the QR fit). Pure module; drawing is
 // chrome's, picking is plane_pick's - this test hands hits in as plain
 // optional strings.
@@ -52,7 +52,7 @@ int main() {
 	bare.pos.y + bare.pos.h + 8 == bare.panel.y + bare.panel.h,
 	"the grid slides up under the header with photos off");
 
-	// Selection from nothing: a hit selects (Decision 0015: tap a plane,
+	// Selection from nothing: a hit selects (: tap a plane,
 	// its card opens).
 	plane_panel::Panel p;
 	const auto sel = plane_panel::tap(p, l, std::string{"AAL123"}, 300, 400);
@@ -78,7 +78,7 @@ int main() {
 	report(edge == plane_panel::Tap::select && p.selected == "AAL123",
 	"a tap just left of the card picks through the map");
 
-	// The photo slot (Issue 12): a tap there toggles the QR link-back in
+	// The photo slot (): a tap there toggles the QR link-back in
 	// place - the selection is kept, and a plane under the slot is not
 	// re-picked or deselected even when the hit says so. Toggle twice,
 	// back to the photo.
@@ -129,7 +129,7 @@ int main() {
 	plane_panel::close(b);
 	report(!b.selected && !b.qr_visible, "close empties the panel: identity and QR");
 
-	// fit_box (Issue 12 letterbox): the nominal 420x280 thumbnail fills
+	// fit_box ( letterbox): the nominal 420x280 thumbnail fills
 	// the slot exactly; off-size sources scale on one axis and center on
 	// the other; a degenerate source fits nowhere.
 	const auto exact = plane_panel::fit_box(420, 280, l.photo);
@@ -144,7 +144,7 @@ int main() {
 	report(plane_panel::fit_box(0, 100, l.photo).w == 0,
 	"a degenerate source fits nowhere");
 
-	// qr_fit (Issue 12): a 33-module matrix (a typical photo-page link)
+	// qr_fit (): a 33-module matrix (a typical photo-page link)
 	// takes 4 px modules in the 264x176 slot - 41 with the quiet zone,
 	// 176/41 = 4 - and the module-plus-quiet square centers in the slot.
 	const auto q = plane_panel::qr_fit(33, l.photo);

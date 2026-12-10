@@ -1,4 +1,4 @@
-// config_defaults.cpp - the Decision 0017 first-run table. Pure data: the
+// config_defaults.cpp - the first-run table. Pure data: the
 // guard test validates it against viewer_config::validate, so a schema key
 // added later fails the suite until the table names it too.
 #include "config_defaults.hpp"
@@ -17,10 +17,10 @@ std::map<std::string, std::string> table() {
 		{"labels", "on"},
 		{"lat", std::format("{:.17g}", standin_lat)},
 		{"lon", std::format("{:.17g}", standin_lon)},
-		{"photos", "on"}, // the 0016 pair: on travels with the shipped contact UA below
-		{"status_url", "/run/readsb/aircraft.json"}, // 0010's stack path
+		{"photos", "on"}, // the photos pair: on travels with the shipped contact UA below
+		{"status_url", "/run/readsb/aircraft.json"}, // the receiver stack's path
 		{"tile_cache_max", "512"},
-		{"tile_rate_per_s", "1"}, // 0008's ratified courtesy default
+		{"tile_rate_per_s", "1"}, // the ratified courtesy default
 		{"touch_tap_ms", "200"},
 		{"tracks", "on"},
 		{"track_unheard_secs", "120"},
@@ -28,7 +28,7 @@ std::map<std::string, std::string> table() {
 		{"width", "1280"},
 		{"zoom_default", "12"},
 		{"zoom_max", "16"},
-		{"zoom_min", "8"}, // 0014's widening: heard planes at range must fit
+		{"zoom_min", "8"}, // widening: heard planes at range must fit
 	};
 }
 

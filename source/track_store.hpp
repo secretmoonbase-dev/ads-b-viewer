@@ -12,7 +12,7 @@ namespace track_store {
 
 	// One recorded position on a track. "at_secs" is the snapshot time the
 	// position arrived at; lat/lon is domain state, so a track survives any
-	// pan or zoom (rendering projects it, 0005).
+	// pan or zoom (rendering projects it).
 	struct Point {
 		double lat = 0.0;
 		double lon = 0.0;
@@ -22,14 +22,14 @@ namespace track_store {
 	// What the store knows about one identity: its newest state (the icon
 	// input), its polyline oldest-first (the track input — the tail fade is a
 	// matter of where the renderer starts), and when it was last heard. The
-	// identity itself is the map key and is stored once (0005).
+	// identity itself is the map key and is stored once.
 	struct Entry {
 		ingest::Aircraft state;
 		std::vector<Point> track;
 		double last_heard_secs = 0.0;
 	};
 
-	// Runaway-length guard (0005): a documented implementation constant, not a
+	// Runaway-length guard: a documented implementation constant, not a
 	// config knob. A stuck radar id sheds its oldest points instead of growing.
 	constexpr std::size_t max_track_points = 1000;
 
@@ -41,7 +41,7 @@ namespace track_store {
 		// Loss window from config (track_unheard_secs), whole seconds: last heard
 		// strictly more than this many seconds before a snapshot's time => plane
 		// and track dropped. "Unheard for exactly the window" is still inside it
-		// — written down, since 0005's wording reads like >=.
+		// — written down, since the original wording reads like >=.
 		// The int is config's type: no widening at the seam. unheard_secs is a
 		// positive window by contract — viewer_config validates 1..86400 and is
 		// the only boundary that builds a Store from config (projection precedent).
@@ -55,7 +55,7 @@ namespace track_store {
 		std::expected<std::vector<std::string>, std::string> update(
 		const ingest::Snapshot& snapshot);
 
-		// Rehydration (story 26): the persistence wrapper hands back saved
+		// Rehydration (): the persistence wrapper hands back saved
 		// entries exactly as they were — identity, state, track, last-heard.
 		// It seeds state only; loss aging starts at the next update, and the
 		// out-of-order latch stays untouched (no snapshot has been read yet).

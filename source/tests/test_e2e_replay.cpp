@@ -1,4 +1,4 @@
-// test_e2e_replay.cpp - the spec's end-to-end seam (story 28): recorded
+// test_e2e_replay.cpp - the spec's end-to-end seam (): recorded
 // JSONL fed through the replay adapter runs ingest -> track store exactly as
 // live polling would — same parse path, captured pace, final track state
 // asserted at exit. No network, no receiver, no SDL. The pace sleeps are real
@@ -51,7 +51,7 @@ namespace {
 }
 
 int main() {
-	// Story 2: the boundary check is ingest_adapter's, not curl's — a file
+	// : the boundary check is ingest_adapter's, not curl's — a file
 	// path or a localhost URL passes, anything else is rejected with a
 	// message saying what was expected. No request is made either way.
 	{
@@ -103,7 +103,7 @@ int main() {
 	// The live-recorded fixture (2026-11-01, traffic over the receiver): real
 	// readsb payloads through the same path. 5.0 s of pace. These two flights
 	// held one fix through all four rewrites, so the store's dedupe rule
-	// (0010 cadence: only a changed position is a new point) leaves each a
+	// (cadence: only a changed position is a new point) leaves each a
 	// one-point trail — while the moving AAA11 above grew five. Dedupe at
 	// replay equals dedupe live is exactly what "replay is the live path" means.
 	Feed live(10);
@@ -129,7 +129,7 @@ int main() {
 		ingest::Snapshot s1;
 		s1.now_secs = 200.0;
 		s1.messages = 500;
-		// The Issue 12 fields (gs, t, squawk) ride the same round trip:
+		// The fields (gs, t, squawk) ride the same round trip:
 		// present on s1/s2, absent on the ghost.
 		s1.aircraft = {{"AB12CD", "ROUND1", ingest::identity_of("AB12CD", "ROUND1"),
 		1200, 95.5, 271.5, "C172", "1200", 37.1, -93.3, 8, 0.5}};

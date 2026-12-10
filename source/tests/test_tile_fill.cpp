@@ -44,7 +44,7 @@ int main() {
 	report(!tile_fill::nearest_fill({4, 6, 2}, have_grand, 1),
 	"a two-level ancestor misses when the cap is one");
 
-	// The ratified cap (3 levels, Decision 0011) fills positively, not just
+	// The ratified cap (3 levels, ) fills positively, not just
 	// negatively: (4,6,2)'s z1 ancestor is (1,0,0), whose 8x8 z4 block puts
 	// the hole at child (6,2) — a 256>>3 = 32px square at (6*32, 2*32).
 	const std::set<TileIndex> have_great{{1, 0, 0}};

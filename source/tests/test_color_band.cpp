@@ -37,7 +37,7 @@ int main() {
 		report(shape, "bands carry exact ends and colors");
 
 		// Lookup is half-open [lo, hi): the lo belongs to the band, the hi
-		// belongs to the next one. Story 16: read height off the ground.
+		// belongs to the next one. : read height off the ground.
 		report(same(color_band::color_for(*table, 0.0), blue),
 		"agl at a band's lo takes that band");
 		report(same(color_band::color_for(*table, 7999.9), blue) &&
@@ -47,7 +47,7 @@ int main() {
 		same(color_band::color_for(*table, 60000.0), amber),
 		"open top band covers everything at or above its lo");
 
-		// Story 17's off-switch color and uncovered AGL: one neutral answer.
+		// off-switch color and uncovered AGL: one neutral answer.
 		report(same(color_band::color_for(*table, -1.0),
 		color_band::neutral_rgb),
 		"agl below every band falls back to neutral");
@@ -63,7 +63,7 @@ int main() {
 	"agl_ft subtracts the config ground elevation");
 
 	// A band table is a table: at least one band, each hi above its lo, bands
-	// ascending without overlap. Story 16's "read height off the ground as a
+	// ascending without overlap. "read height off the ground as a
 	// color" only holds if the bands partition the sky.
 	auto want_error = [](const std::string& err, std::string_view part1,
 	std::string_view part2)

@@ -70,7 +70,7 @@ int main() {
 		}
 	}
 
-	// Identity keying, fed through the real parse path (0005): radar id keys,
+	// Identity keying, fed through the real parse path: radar id keys,
 	// callsign is the fallback, and the same callsign on two radar ids is two
 	// tracks — never one merged trail.
 	{
@@ -98,7 +98,7 @@ int main() {
 		}
 	}
 
-	// Loss (0005): absent from snapshots for more than the window drops the
+	// Loss: absent from snapshots for more than the window drops the
 	// plane and its track together, and the drop is announced, not polled for.
 	{
 		track_store::Store store(120);
@@ -115,7 +115,7 @@ int main() {
 		report(store.entries().empty(), "plane and track drop together");
 	}
 
-	// Last-heard is "now - seen" (Decision 0010): an aircraft still listed in
+	// Last-heard is "now - seen" (): an aircraft still listed in
 	// the snapshot but stale past the window ages out with its trail, and a
 	// missing "seen" counts as heard now rather than unheard forever.
 	{
@@ -161,7 +161,7 @@ int main() {
 		}
 	}
 
-	// Length guard (0005): a stuck radar id sheds its oldest points instead of
+	// Length guard: a stuck radar id sheds its oldest points instead of
 	// growing past max_track_points. 1040 distinct positions in => the newest
 	// 1000 out, oldest 40 gone.
 	{
@@ -182,7 +182,7 @@ int main() {
 		}
 	}
 
-	// Recording is viewport-independent (0005): distance from the anchor is not
+	// Recording is viewport-independent: distance from the anchor is not
 	// an input to this module, so an off-screen aircraft records exactly like
 	// one overhead, and its trail is intact when a later snapshot leaves it out.
 	{
@@ -225,7 +225,7 @@ int main() {
 		report(!store.update(sky(1010.0, {})), "the refusal latches, even for a newer snapshot");
 	}
 
-	// A callsign-keyed aircraft later seen with a radar id changes key. 0005
+	// A callsign-keyed aircraft later seen with a radar id changes key.
 	// forbids merging the two flights, so they stay separate trails and the
 	// callsign orphan ages out on the loss window's own schedule.
 	{

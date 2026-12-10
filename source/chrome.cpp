@@ -1,6 +1,6 @@
 // chrome.cpp - the chrome draws, moved verbatim out of render_glue.cpp by
-// the extraction its size guard named ([[Design/Module Size Guards]]);
-// Issue 12's card redesign is the change that pays it. Same behavior, same
+// the extraction its size guard named;
+// card redesign is the change that pays it. Same behavior, same
 // palette (render_glue's documented words), same probe-checked pixels;
 // only the stderr prefix names the new home.
 #include "chrome.hpp"
@@ -20,7 +20,7 @@ namespace chrome {
 	namespace {
 
 		// "https://www.planespotters.net/photo/..." -> "www.planespotters.net":
-		// the degraded QR's visible word (Decision 0016's link back stays
+		// the degraded QR's visible word (link back stays
 		// obvious even when the pixels cannot carry a scannable code).
 		std::string link_host(const std::string& url) {
 			const auto scheme = url.find("://");
@@ -76,9 +76,9 @@ namespace chrome {
 			"readable JPEG: " + std::string(IMG_GetError()));
 		}
 		// One conversion, at decode, into the format every other chrome
-		// surface already uses (blank_surface) - the Issue 09 lesson:
+		// surface already uses (blank_surface) - the lesson:
 		// per-paint conversion is what crawled the Pi. The photo's bytes
-		// never touch disk (Decision 0016's binding term).
+		// never touch disk (binding term).
 		static SDL_PixelFormat* argb = SDL_AllocFormat(SDL_PIXELFORMAT_ARGB8888);
 		if (argb == nullptr) {
 			SDL_FreeSurface(decoded);
@@ -238,8 +238,8 @@ namespace chrome {
 	{
 		SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
 
-		// The card: opaque navy, outline one shade lighter (Issue 12's
-		// dark card; Decision 0015's overlay-not-window rule holds). Its
+		// The card: opaque navy, outline one shade lighter ('s
+		// dark card; overlay-not-window rule holds). Its
 		// texts are card_text/card_muted words, never the ink word, so
 		// the probe's gear/chip/panel ink counts stay exactly where they
 		// were.
@@ -262,12 +262,12 @@ namespace chrome {
 		SDL_SetRenderDrawColor(renderer, band.r, band.g, band.b, 255);
 		SDL_RenderFillRectF(renderer, &strip);
 
-		// The photo slot, three states (Issue 12, Decision 0016): the
+		// The photo slot, three states (, ): the
 		// decoded photo blitted through the pure fit_box letterbox, the
 		// placeholder grey while nothing shows, or - tap on the slot -
 		// the QR link-back over the same rect. The blit is plain
 		// SDL_BlitScaled with no conversion here: make_photo_view did the
-		// one conversion at decode (Issue 09's lesson). The QR encodes
+		// one conversion at decode (lesson). The QR encodes
 		// per paint through the pure seam - cheap at these sizes - and
 		// its placement and quiet zone come from plane_panel::qr_fit.
 		// The tap that toggles the QR answers over the placeholder too
@@ -283,7 +283,7 @@ namespace chrome {
 				if (bitmap && fit.module_px >= 2) {
 					qr_pixels = true;
 					// White quiet-zone square, then the dark modules -
-					// the printed link verbatim (Decision 0016's link
+					// the printed link verbatim (link
 					// back), scannable per qr_fit's own gate.
 					const SDL_FRect square{
 					static_cast<float>(fit.square.x),
@@ -372,7 +372,7 @@ namespace chrome {
 		if (layout.photos) {
 			// Slot text: what an empty slot means, centered - no image
 			// yet, no link to show the QR of, or a link too long to scan
-			// at these pixels (then its host, visibly - Decision 0016's
+			// at these pixels (then its host, visibly - 's
 			// link back never goes silently unquoted).
 			const char* slot_text = nullptr;
 			std::string degrade;
@@ -415,7 +415,7 @@ namespace chrome {
 
 		// The stat grid: one cell per rect, label muted and value light
 		// on a 6 px space - every field the record holds, "--" for absent
-		// (0014's word), "deg" never a degree sign (the glyph rule).
+		// the ratified wording: "deg", never a degree sign (the glyph rule).
 		const ingest::Aircraft& state = entry.state;
 		char value[64];
 		auto cell = [&](const plane_panel::Rect& where, const char* label,
@@ -456,7 +456,7 @@ namespace chrome {
 		}
 		cell(layout.hex, "HEX", state.radar_id.empty() ? "--" : state.radar_id);
 		std::snprintf(value, sizeof value, "%zu pts", entry.track.size());
-		cell(layout.track, "TRK", value); // 0005's cap makes 4 digits the widest
+		cell(layout.track, "TRK", value); // the trail cap makes 4 digits the widest
 		if (state.lat && state.lon) {
 			std::snprintf(value, sizeof value, "%.5f, %.5f", *state.lat,
 			*state.lon);

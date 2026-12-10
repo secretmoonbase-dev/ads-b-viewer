@@ -13,10 +13,10 @@
 
 namespace controls {
 
-	// SDL event -> viewport/panel moves (Decision 0006's controls): wheel
+	// SDL event -> viewport/panel moves (controls): wheel
 	// zoom, left-drag pan with drag-recenter on release, tap on gear and
-	// panel rows, two-finger pinch zoom and drag. Issue 11 adds the touch
-	// tap and its adjudication: a sized finger tap (Decision 0015's
+	// panel rows, two-finger pinch zoom and drag. adds the touch
+	// tap and its adjudication: a sized finger tap ('s
 	// bounds) goes through the same tap_at funnel as the mouse click,
 	// where the gear panel's and the stats sidebar's states are composed
 	// — one panel at a time, both directions. The identity under the tap
@@ -48,7 +48,7 @@ namespace controls {
 		void set_plane_hitter(
 		std::function<std::optional<std::string>(int x, int y)> hitter);
 
-		// Touch tap duration bound, ms (Decision 0015, amended 2026-11-08
+		// Touch tap duration bound, ms (, amended 2026-11-08
 		// by owner request): a press longer than this is a pan, never a
 		// tap. viewer_config's touch_tap_ms (50..1000) is the only
 		// boundary that supplies it in the app - no re-check here, the
@@ -69,7 +69,7 @@ namespace controls {
 
 		// Applies this frame's touch pan and pinch zoom to the viewport,
 		// once: pan follows the fingers' centroid, and each zoom step anchors
-		// at that same midpoint (Decision 0013), so the map point between
+		// at that same midpoint (), so the map point between
 		// the fingertips stays there. Result::changed when the frame moved or
 		// zoomed the map.
 		Result end_frame();
@@ -87,7 +87,7 @@ namespace controls {
 		using FingerPos = std::pair<double, double>;         // window px
 		using FingerTable = std::map<int, FingerPos>;        // by SDL finger id
 
-		// Press bookkeeping for touch tap sizing (Decision 0015): the
+		// Press bookkeeping for touch tap sizing (): the
 		// press point and the event's own timestamp - struct fields, not
 		// SDL clock calls, so the purity contract holds. tap_ok goes
 		// false the moment a second finger joins: a pinch is never a tap.
@@ -106,7 +106,7 @@ namespace controls {
 		double spread() const;
 
 		// Midpoint of the live fingertips: for two fingers their midpoint,
-		// for more their centroid — the pinch's zoom anchor (Decision 0013)
+		// for more their centroid — the pinch's zoom anchor ()
 		// and the pan's pivot already agree on this point.
 		FingerPos pinch_midpoint() const;
 

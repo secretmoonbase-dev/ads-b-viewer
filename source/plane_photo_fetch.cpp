@@ -1,5 +1,5 @@
-// plane_photo_fetch.cpp - the photo chain's libcurl multi pump (Issue 12,
-// Decision 0016). The pump slice is tile_fetch's, copied in structure on
+// plane_photo_fetch.cpp - the photo chain's libcurl multi pump (,
+// ). The pump slice is tile_fetch's, copied in structure on
 // purpose: perform, drain (even when perform failed - a done transfer
 // left in libcurl's queue would strand the handle), fdset + a
 // zero-timeout select. What tile_fetch does after a 200 - the atomic
@@ -20,7 +20,7 @@ namespace plane_photo_fetch {
 
 	namespace {
 
-		// The only ratified photo source (Decision 0016).
+		// The only ratified photo source ().
 		constexpr const char* api_endpoint =
 		"https://api.planespotters.net/pub/photos/hex/";
 		// Conservatism, same numbers as tile_fetch: cut a wedged server off
@@ -109,7 +109,7 @@ namespace plane_photo_fetch {
 			return std::unexpected("photo fetch for " + radar_id +
 			" is already in flight (expected one chain per aircraft)");
 		}
-		// The Meta's image URL verbatim (Decision 0016) - and the Meta
+		// The Meta's image URL verbatim () - and the Meta
 		// rides along in the Transfer so the completion can hand the
 		// caller back exactly what the cache already holds.
 		return begin(radar_id, meta.image_url, Stage::image, meta)

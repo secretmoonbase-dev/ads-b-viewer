@@ -1,5 +1,5 @@
-// plane_panel.cpp - stats card geometry and tap rules (Issue 11,
-// Decision 0015; Issue 12 geometry v2). Pure: rects from window size and
+// plane_panel.cpp - stats card geometry and tap rules (,
+// ; geometry v2). Pure: rects from window size and
 // the photos flag, selection and QR state from taps; no SDL, no store, no
 // pixels - those live at the seams around this module.
 #include "plane_panel.hpp"
@@ -16,7 +16,7 @@ namespace plane_panel {
 		inline constexpr int gap_px = 8;     // shared with toggle_panel
 		inline constexpr int panel_w_px = 280;
 		inline constexpr int pad_px = 8;
-		// The Issue 12 stack, top to bottom (layout_for comments the math):
+		// The stack, top to bottom (layout_for comments the math):
 		inline constexpr int strip_h_px = 6;      // band-color accent, flush top
 		inline constexpr int header_h_px = 26;
 		inline constexpr int photo_w_px = 264;    // panel_w - 2*pad: the inner width
@@ -111,7 +111,7 @@ namespace plane_panel {
 	{
 		if (p.selected && toggle_panel::contains(l.panel, x, y)) {
 			// The photo slot answers inside the card - the QR link-back
-			// toggle (Issue 12) - and it toggles whatever is drawn there,
+			// toggle () - and it toggles whatever is drawn there,
 			// photo or placeholder, so the affordance never depends on a
 			// fetch having landed. The rest of the interior stays inert:
 			// a plane under the card is never re-picked through it.

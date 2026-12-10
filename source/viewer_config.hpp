@@ -22,7 +22,7 @@ namespace viewer_config {
 		int zoom_default = 0;
 		// Loss window: absent from status snapshots this many seconds => drop.
 		int track_unheard_secs = 0;
-		// Touch tap sizing (Issue 11, Decision 0015 as amended 2026-11-08 by
+		// Touch tap sizing (, as amended 2026-11-08 by
 		// owner request): a finger press longer than this is a pan, never a
 		// tap. The travel bound stays a documented code constant (15 px).
 		int touch_tap_ms = 0;
@@ -36,16 +36,16 @@ namespace viewer_config {
 		bool coloring = false;
 		bool labels = false;
 		bool tracks = false;
-		// Aircraft photos in the stats card (Issue 12, Decision 0016): when
+		// Aircraft photos in the stats card (, ): when
 		// on, user_agent must carry a contact email or URL — planespotters
 		// refuses requests without one; validated together below.
 		bool photos = false;
-		// AGL color bands, typed by color_band (story 19: the key landed with
+		// AGL color bands, typed by color_band (: the key landed with
 		// the color module). Required even when coloring is off — the schema
-		// stays closed and uniform (Decision 0004); the renderer just ignores
+		// stays closed and uniform (); the renderer just ignores
 		// it then and paints neutral_rgb.
 		color_band::Table color_bands;
-		// Callsign label font (story 19: the key landed with the label
+		// Callsign label font (: the key landed with the label
 		// module). Absolute path — render_glue opens it and reports if the
 		// file is not a readable font.
 		std::string font_path;

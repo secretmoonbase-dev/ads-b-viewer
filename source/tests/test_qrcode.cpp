@@ -1,5 +1,5 @@
-// test_qrcode.cpp - the QR seam over vendored Nayuki qrcodegen (Issue 12,
-// Decision 0016): the frozen-matrix vectors below are proven, not
+// test_qrcode.cpp - the QR seam over vendored Nayuki qrcodegen (,
+// ): the frozen-matrix vectors below are proven, not
 // self-referential - each was rendered at 8 px per module with a 4-module
 // quiet zone and decoded back to its exact text by OpenCV's independent
 // QR decoder (2026-11-08). segno, a second independent encoder, agrees
@@ -115,7 +115,7 @@ int main() {
 	// A typical planespotters photo-page link: version 4, 37 modules -
 	// which is what plane_panel::qr_fit sized at 3 px modules (scannable)
 	// in the 264x176 slot. The URL round-trips exactly: no link shown is
-	// a link that is not the one the decode proved (Decision 0016).
+	// a link that is not the one the decode proved ().
 	const auto photo = qrcode::encode(link);
 	report(photo && photo->size == 37 && matches(*photo, photo_page_v4_m),
 	"a typical photo-page link encodes to the decode-verified version 4 matrix");

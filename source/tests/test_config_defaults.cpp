@@ -1,4 +1,4 @@
-// test_config_defaults.cpp — Decision 0017's guard: the built-in first-run
+// test_config_defaults.cpp — guard: the built-in first-run
 // table must validate against the operator schema (defaults can never drift
 // from it), and the receiver-site overlay must replace the stand-in cleanly.
 #include "check.hpp"
@@ -16,10 +16,10 @@ int main() {
 		report(typed->lat == config_defaults::standin_lat && typed->lon == config_defaults::standin_lon,
 			"the table stands in at the ratified site");
 		report(typed->photos && typed->user_agent.find("://") != std::string::npos,
-			"photos ships on paired with a contact-carrying UA (0016)");
-		report(typed->tile_rate_per_s == 1.0, "tile rate is 0008's ratified courtesy default");
-		report(typed->zoom_min == 8, "zoom_min carries the 0014 widening");
-		report(typed->status_url == "/run/readsb/aircraft.json", "status_url names 0010's stack path");
+			"photos ships on, paired with a contact-carrying UA");
+		report(typed->tile_rate_per_s == 1.0, "tile rate is the ratified courtesy default");
+		report(typed->zoom_min == 8, "zoom_min carries the widened default");
+		report(typed->status_url == "/run/readsb/aircraft.json", "status_url names the receiver stack's path");
 		report(typed->ground_elev_ft == 0.0, "ground elevation is 0 until the operator writes it");
 	}
 

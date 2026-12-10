@@ -15,7 +15,7 @@ namespace viewer_config {
 
 	namespace {
 
-		// The ratified schema (Decision 0004): every key required, no others
+		// The ratified schema (): every key required, no others
 		// accepted. Keep this list sorted for binary_search.
 		const std::array<std::string_view, 20> schema_keys = {
 			"color_bands", "coloring", "font_path", "ground_elev_ft", "height",
@@ -115,7 +115,7 @@ namespace viewer_config {
 			return std::unexpected(got_message(key, "exactly 'on' or 'off'", value));
 		}
 
-		// Status source (Decision 0010 supersedes 0004's URL-only wording):
+		// Status source (file paths deliberately included):
 		// an absolute file path, or a localhost-rooted HTTP URL. Anything
 		// else is refused, naming both accepted forms.
 		std::expected<std::string, std::string> status_source_of(
@@ -165,7 +165,7 @@ namespace viewer_config {
 			return *parsed;
 		}
 
-		// AGL band table (story 19): the value belongs to color_band's grammar;
+		// AGL band table (): the value belongs to color_band's grammar;
 		// parse there, prefix the key name for config-level wording.
 		std::expected<color_band::Table, std::string> bands_of(
 		const std::map<std::string, std::string>& kv,
@@ -181,7 +181,7 @@ namespace viewer_config {
 			return table;
 		}
 
-		// Label font (story 19): absolute path, non-blank — a jailed path the
+		// Label font (): absolute path, non-blank — a jailed path the
 		// renderer opens later; "is it actually a font" is the renderer's
 		// boundary check, not the schema's.
 		std::expected<std::string, std::string> font_of(
@@ -318,14 +318,14 @@ namespace viewer_config {
 			std::to_string(out.zoom_default) + ", " +
 			std::to_string(out.zoom_max));
 		}
-		// Decision 0016 cross-check: the photo API answers only to a
+		// cross-check: the photo API answers only to a
 		// User-Agent carrying a contact email or URL — asking for photos
 		// with a contact-less UA is a guaranteed 403, so it fails at startup.
 		if (out.photos && out.user_agent.find('@') == std::string::npos &&
 		out.user_agent.find("://") == std::string::npos) {
 			return std::unexpected(
 			"keys 'photos' and 'user_agent': expected user_agent to carry a "
-			"contact email or URL for the photo API (Decision 0016), got \"" +
+			"contact email or URL for the photo API, got \"" +
 			out.user_agent + "\" — try ads-b-viewer/0.1 (+you@example.com)");
 		}
 		return out;

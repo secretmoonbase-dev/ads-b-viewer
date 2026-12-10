@@ -1,7 +1,7 @@
 #pragma once
 
-// plane_photo.hpp - the photo card's metadata, pure (Issue 12, Decision
-// 0016): parse one planespotters API answer into the one Meta the card
+// plane_photo.hpp - the photo card's metadata, pure:
+// Parse one planespotters API answer into the one Meta the card
 // needs, and hold a small per-identity cache of those answers. No
 // network here - fetching is plane_photo_fetch's job; the answer's
 // lifetime rules below are the ToS written into code (JSON cacheable

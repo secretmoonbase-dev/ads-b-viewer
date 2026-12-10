@@ -1,5 +1,5 @@
 // tile_fetch_probe.cpp - tool: prove the tile_fetch slice end to end against
-// the ratified endpoint (Decision 0008) in its Decision 0011 shape. Build
+// the ratified endpoint () in its shape. Build
 // the z12 home 768x768 ring with the pure tile_ring, start all sixteen
 // transfers through a tile_pump schedule (burst 8, cap 4 — the main loop's
 // documented numbers), then spin the pump until everything has reported
@@ -22,8 +22,8 @@
 
 namespace {
 
-	// Plan 02 fixture home; ratifications 0006 (window, zoom bounds) and
-	// 0008 (endpoint policy: descriptive User-Agent) with 0011's pump
+	// Fixture home from the tile plan: window and zoom bounds,
+	// endpoint policy (descriptive User-Agent) and the pump cadence.
 	// numbers (rate 1/s, burst 8, cap 4).
 	const double home_lat = 37.21;
 	const double home_lon = -93.29;

@@ -1,11 +1,11 @@
 #pragma once
 
-// status_bar - the map's heartbeat text (Issue 06): counts, rate, clock,
+// status_bar - the map's heartbeat text (): counts, rate, clock,
 // fix age, and the chip geometry that holds them beside the gear. Pure:
 // strings and rectangles out of store + viewport + rate state - std::format
 // only, no SDL, no clock reads, no I/O. Drawing the chip is chrome's;
 // advancing the rate state is the loop's. Time enters only as a snapshot's
-// "now" (Decision 0014): replayed files show their recorded time, honest.
+// "now" (): replayed files show their recorded time, honest.
 
 #include "color_band.hpp"
 #include "ingest.hpp"
@@ -32,7 +32,7 @@ namespace status_bar {
 	//   pair, and the new value rebaselines the next one.
 	// - same-"now" rewrite (delta seconds <= 0): rate unknown - never
 	//   divide by zero.
-	// - counter absent on either side (pre-counter recorded files, 0010):
+	// - counter absent on either side (pre-counter recorded files):
 	//   rate unknown, rebaseline from whatever arrives.
 	struct Msg_rate {
 		std::optional<std::int64_t> messages; // cumulative counter, newest accepted
@@ -60,12 +60,12 @@ namespace status_bar {
 	// "lo+ ft" (>= reads as "+": pure ASCII, every font has it).
 	std::string range_label(const color_band::Band& band);
 
-	// The gap between the chip's texts (Decision 0014): chrome rasterizes
+	// The gap between the chip's texts (): chrome rasterizes
 	// each text and calls chip_box with this same constant and those measured
 	// widths, so the drawn positions and the geometry agree by construction.
 	inline constexpr int chip_text_gap_px = 12;
 
-	// The chip's geometry (Decision 0014): a bar of height gear.h whose right
+	// The chip's geometry (): a bar of height gear.h whose right
 	// edge sits 8 px left of the gear, on the gear's row - y 12..48 in every
 	// ratified layout, clear of the panel that starts at y 56. Inside, the
 	// texts sit left-to-right at their measured widths with gaps between.

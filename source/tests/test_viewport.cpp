@@ -9,7 +9,7 @@ namespace {
 
 	using check::report;
 
-	// Plan 02 fixture home; the config defaults ratified in 0006.
+	// Fixture home from the tile plan; the ratified config defaults.
 	const double home_lat = 37.21;
 	const double home_lon = -93.29;
 
@@ -45,7 +45,7 @@ namespace {
 }
 
 int main() {
-	// Drag-pan (story 7): the map content follows the cursor, so dragging one
+	// Drag-pan (): the map content follows the cursor, so dragging one
 	// tile-width east moves the home anchor exactly one tile west in longitude
 	// and leaves the latitude untouched (world y unchanged).
 	{
@@ -72,7 +72,7 @@ int main() {
 		"a pan and its reverse restore the anchor");
 	}
 
-	// Zoom clamps to the config bounds (story 6): no zoom can break the tile
+	// Zoom clamps to the config bounds (): no zoom can break the tile
 	// ring or the projection, from either direction, and zoom leaves the
 	// anchor where it is.
 	{
@@ -89,7 +89,7 @@ int main() {
 		"zooming keeps the anchor — zoom is viewport state, not map state");
 	}
 
-	// Pinch zoom anchored at the fingertips (Decision 0013): zoom_about
+	// Pinch zoom anchored at the fingertips (): zoom_about
 	// steps the zoom but keeps the world point under a screen focus pixel
 	// exactly there. The pin point is built as an exact 200x150 px offset
 	// of the centre at z12 (768x768 window -> focus pixel (584, 534)).
@@ -147,7 +147,7 @@ int main() {
 		"the same drag pans half as many degrees at z13");
 	}
 
-	// Drag-recenter (story 9): on release the viewport announces the anchor
+	// Drag-recenter (): on release the viewport announces the anchor
 	// the config writer must persist — the new home.
 	{
 		viewport::State v = home_view();
@@ -157,7 +157,7 @@ int main() {
 		"recenter announces the current anchor to the config writer");
 	}
 
-	// Display-only culling (story 30): a lat/lon is inside the viewport when
+	// Display-only culling (): a lat/lon is inside the viewport when
 	// its screen pixel lands in the half-open window [0, w) x [0, h). Test
 	// points are built as exact screen-pixel offsets of the anchor through
 	// projection's proven round-trip; the home view is 768x768, so the anchor
@@ -200,7 +200,7 @@ int main() {
 		"and 150 px east at z11: back in view");
 	}
 
-	// Zoom is viewport state (story 8): every pan stays inside the window
+	// Zoom is viewport state (): every pan stays inside the window
 	// contract — pan and zoom mutate anchor and zoom only, never window size.
 	{
 		viewport::State v = home_view();

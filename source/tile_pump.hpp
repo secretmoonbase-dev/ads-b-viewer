@@ -7,7 +7,7 @@
 
 namespace tile_pump {
 
-	// The scheduling half of Decision 0011: which tile transfers may start,
+	// The scheduling half of: which tile transfers may start,
 	// and when. A centre-out miss queue, token-bucket admission (config
 	// rate plus a bounded start burst, bankable no further), and a hard
 	// cap on concurrent transfers. Decisions only — the transfers

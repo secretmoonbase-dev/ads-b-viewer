@@ -18,7 +18,7 @@ namespace {
 		err.find(expectation) != std::string::npos;
 	}
 
-	// Shape taken from the 2026-11-01 live capture (Decision 0010); the
+	// Shape taken from the 2026-11-01 live capture (); the
 	// fixture files are gitignored, so the test carries its own copy.
 	// Unknown keys (type, alt_geom, gs, nav_qnh, mlat, rssi, ...) must
 	// pass through untouched.
@@ -65,8 +65,8 @@ int main() {
 		"altitude and course carry through");
 		report(first.lat == 37.395493 && first.lon == -93.031292 &&
 		first.nic == 8 && first.seen_secs == 1.5, "position and trust carry");
-		// gs sits in every capture since 2026-11-01 (Issue 12's correction
-		// of Issue 11's data note); "t"/"squawk" simply aren't on these.
+		// gs sits in every capture since 2026-11-01 (correction
+		// of data note); "t"/"squawk" simply aren't on these.
 		report(first.ground_speed_kt == 510.7, "ground speed parses from gs");
 		report(first.type_designator.empty() && !first.squawk,
 		"absent t and squawk stay absent");
@@ -84,7 +84,7 @@ int main() {
 	report(ingest::trim_flight("") == "", "empty label is absence");
 	report(ingest::trim_flight("ASA 516") == "ASA 516", "inner space kept");
 
-	// identity_of is the one place the keying rule lives (0005), so no builder
+	// identity_of is the one place the keying rule lives, so no builder
 	// re-derives it: radar id first, callsign only as fallback.
 	report(ingest::identity_of("a5bb1b", "ASA516") == "a5bb1b",
 	"radar id wins over a callsign");
@@ -109,11 +109,11 @@ int main() {
 		report(!ac.alt_ft && !ac.track_deg && !ac.lat && !ac.lon,
 		"absent optionals stay absent");
 		report(!ac.ground_speed_kt && ac.type_designator.empty() && !ac.squawk,
-		"gs/t/squawk absence rides the minimal path too (Issue 12)");
+		"gs/t/squawk absence rides the minimal path too");
 		report(ac.nic == -1 && ac.seen_secs == -1.0, "trust and seen absence");
 	}
 
-	// Issue 12: t and squawk parse when present. "type" ("adsb_icao") is
+	// : t and squawk parse when present. "type" ("adsb_icao") is
 	// readsb's address class, never a designator. The squawk normalizes to
 	// a 4-digit digit string from either producer shape.
 	const auto rich = ingest::parse(
@@ -162,7 +162,7 @@ int main() {
 	report(blank && blank->aircraft[0].callsign.empty() &&
 	blank->aircraft[0].identity == "abc123", "blank flight is absence");
 
-	// readsb no-value markers land as absence, never as an error (0010).
+	// readsb no-value markers land as absence, never as an error.
 	const auto markers = ingest::parse(
 	R"({"now":1.0,"aircraft":[{"hex":"abc123","alt_baro":"DLT","track":"unknown"}]})");
 	report(markers && !markers->aircraft[0].alt_ft &&

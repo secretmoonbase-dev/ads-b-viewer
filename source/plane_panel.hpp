@@ -7,8 +7,8 @@
 
 namespace plane_panel {
 
-	// The stats card for one tapped aircraft (Issue 11, Decision 0015;
-	// redesigned by Issue 12 as the dark tar1090-style card): pure
+	// The stats card for one tapped aircraft (, ;
+	// redesigned by as the dark tar1090-style card): pure
 	// geometry and tap rules, same split as toggle_panel - drawing the
 	// card is chrome's job (draw_plane_panel). One panel at a time with
 	// the gear panel: that cross-panel policy is composed where both
@@ -16,12 +16,12 @@ namespace plane_panel {
 
 	using Rect = toggle_panel::Rect; // shares the half-open contains rule
 
-	// The selection is an identity, not a borrowed entry (Decision 0015):
+	// The selection is an identity, not a borrowed entry ():
 	// the card re-reads the store's entry every frame, so its values are
-	// live; when the loss window drops the identity (Decision 0005) the
+	// live; when the loss window drops the identity () the
 	// card just stops drawing, and a re-spawned identity re-shows it.
 	// Presence of a value is what "the card is open" means. qr_visible
-	// (Issue 12, Decision 0016): tapping the photo slot toggles the QR
+	// (, ): tapping the photo slot toggles the QR
 	// link-back to the photo page; every selection change resets it.
 	struct Panel {
 		std::optional<std::string> selected;
@@ -29,8 +29,8 @@ namespace plane_panel {
 	};
 
 	// The card's rects, laid out from documented chrome constants (see
-	// layout_for). Issue 12 geometry: a 280 px card hanging below the
-	// gear/stats-chip row (Decision 0014) with a band-color strip flush
+	// layout_for). geometry: a 280 px card hanging below the
+	// gear/stats-chip row () with a band-color strip flush
 	// at its top, a callsign+type header, the photo slot (also the QR
 	// slot), a credit strip, and a stat grid - three label/value half-
 	// pairs, a fourth pair, and a full-width position row. With photos
@@ -60,19 +60,19 @@ namespace plane_panel {
 	// header's bottom + 6) 172.
 	Layout layout_for(int window_w, int window_h, bool photos);
 
-	// Letterbox fit (Issue 12): the biggest same-aspect box for an
+	// Letterbox fit (): the biggest same-aspect box for an
 	// (src_w, src_h) image inside box, centered - chrome blits inside it
 	// and the rest of the photo slot stays card navy. Real thumbnail
 	// sizes vary from the nominal 420×280, so this is a pure rule, not a
 	// constant. A degenerate source yields an empty box.
 	Rect fit_box(int src_w, int src_h, const Rect& box);
 
-	// QR placement (Issue 12): how big a module (px) a qr_modules-wide
+	// QR placement (): how big a module (px) a qr_modules-wide
 	// matrix can be inside the photo slot with a 4-module quiet zone per
 	// side, and the centered square holding module and quiet zone
 	// together. module_px < 2 means the link is too long to scan there -
 	// chrome degrades visibly, since the link-back must stay obvious
-	// (Decision 0016).
+	// ().
 	struct Qr_box {
 		Rect square; // module grid plus quiet zone
 		int module_px = 0;

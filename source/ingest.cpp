@@ -18,7 +18,7 @@ namespace ingest {
 
 		const char* const no_value_markers = "DLT/unknown/n/a";
 
-		// readsb's no-value literals land as absence, never as an error (0010).
+		// readsb's no-value literals land as absence, never as an error.
 		bool is_no_value(const nlohmann::json& value) {
 			if (!value.is_string()) {
 				return false;
@@ -97,7 +97,7 @@ namespace ingest {
 			return value.get<std::string>();
 		}
 
-		// "squawk" (Issue 12): readsb emits the code as a string ("0700")
+		// "squawk" (): readsb emits the code as a string ("0700")
 		// or an integer (700) depending on producer. The value is the
 		// digit string: a digit string of at most 4 digits normalizes to
 		// 4 digits (leading zeros carry the code, and the normalization
@@ -142,7 +142,7 @@ namespace ingest {
 
 	std::string trim_flight(std::string_view flight) {
 		// readsb's "flight" is space-padded to 8 chars; trim both ends so a
-		// blank label is absence, not a key that exists with a space (0010).
+		// blank label is absence, not a key that exists with a space.
 		const auto start = flight.find_first_not_of(' ');
 		const auto stop = flight.find_last_not_of(' ');
 		if (start == std::string_view::npos || stop == std::string_view::npos) {
@@ -154,7 +154,7 @@ namespace ingest {
 
 	std::string identity_of(std::string_view radar_id, std::string_view callsign) {
 		// radar id first, callsign only as fallback: the same callsign on two
-		// radar ids is two aircraft, never one merged flight (0005).
+		// radar ids is two aircraft, never one merged flight.
 		return radar_id.empty() ? std::string(callsign) : std::string(radar_id);
 	}
 
@@ -233,7 +233,7 @@ namespace ingest {
 			if (!alt_ft) {
 				return std::unexpected(alt_ft.error());
 			}
-			// gs: ground speed in knots (Issue 12), or marker, or absent.
+			// gs: ground speed in knots (), or marker, or absent.
 			// Every 2026-11-01 capture carries it; strictness matches alt.
 			auto ground_speed_kt = optional_number(entry, i, "gs",
 			std::string("to be a number (ground speed kt) or a no-value marker (") +
@@ -248,7 +248,7 @@ namespace ingest {
 			if (!track_deg) {
 				return std::unexpected(track_deg.error());
 			}
-			// t: ICAO type designator (Issue 12) — a string when readsb has
+			// t: ICAO type designator () — a string when readsb has
 			// decoded BDS 6,0, a marker when it has not. "type" is readsb's
 			// address class ("adsb_icao"), a different key, never read here.
 			auto type_designator = optional_text(entry, i, "t");
@@ -257,7 +257,7 @@ namespace ingest {
 			}
 			if (*type_designator == "DLT" || *type_designator == "unknown" ||
 			*type_designator == "n/a") {
-				type_designator->clear(); // 0010's no-value wording applies here too
+				type_designator->clear(); // the no-value wording applies here too
 			}
 			// squawk: the transponder code, string-or-integer, normalized
 			// to a 4-digit string by the helper.
@@ -313,7 +313,7 @@ namespace ingest {
 
 	std::string to_line(const Snapshot& snapshot) {
 		// Compact one-line payload, re-parseable by parse() — the JSONL seam
-		// for --record/--replay (0003/0010). Absent fields are omitted, never
+		// for --record/--replay (the replay format mirrors the snapshot). Absent fields are omitted, never
 		// emitted as null or no-value markers.
 		nlohmann::json payload;
 		payload["now"] = snapshot.now_secs;

@@ -1,4 +1,4 @@
-// test_plane_glyph.cpp - the aircraft icon seam (story 15): one airplane
+// test_plane_glyph.cpp - the aircraft icon seam (): one airplane
 // silhouette outline, rotated to heading. The glyph lives in icon-box local
 // coordinates; placing it on the window is render_glue's job.
 // Run from the project root (make test).

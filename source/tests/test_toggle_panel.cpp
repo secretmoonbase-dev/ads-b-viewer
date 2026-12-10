@@ -40,7 +40,7 @@ int main() {
 	report(closed == toggle_panel::Tap::gear && !p.open, "gear tap closes the panel");
 
 	// While open, a row tap flips only its own flag and keeps the panel open
-	// (story 32: switches drive the map live).
+	// (: switches drive the map live).
 	p.open = true;
 	p.tracks = true;
 	p.labels = true;
@@ -59,7 +59,7 @@ int main() {
 	report(dead == toggle_panel::Tap::none && p.open && !p.tracks && !p.labels,
 	"panel dead space changes nothing");
 
-	// A tap outside gear and panel dismisses an open panel (story 31: the
+	// A tap outside gear and panel dismisses an open panel (: the
 	// menu is transient chrome, not a second window).
 	const auto dismissed = toggle_panel::tap(p, l, 400, 400);
 	report(dismissed == toggle_panel::Tap::dismiss && !p.open,

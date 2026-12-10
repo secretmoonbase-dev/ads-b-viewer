@@ -15,9 +15,9 @@ namespace tile_fetch {
 
 	namespace {
 
-		// The only ratified tile source (Decision 0008).
+		// The only ratified tile source ().
 		constexpr const char* endpoint = "https://tile.openstreetmap.org";
-		// Conservatism (0008): a wedged tile server is cut off quickly.
+		// Conservatism: a wedged tile server is cut off quickly.
 		constexpr long connect_timeout_s = 5;
 		constexpr long fetch_timeout_s = 10;
 

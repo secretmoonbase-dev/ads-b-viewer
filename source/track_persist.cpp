@@ -16,7 +16,7 @@ namespace track_persist {
 
 	namespace {
 
-		// Line shape (flat-file decision 0004): one JSON object per identity —
+		// Line shape (flat-file): one JSON object per identity —
 		// "identity", "last_heard", "aircraft" (ingest::to_line's presence
 		// rules: absence is omitted, never null) and "points" (oldest first).
 		nlohmann::json aircraft_to_json(const ingest::Aircraft& aircraft) {
@@ -210,7 +210,7 @@ namespace track_persist {
 	}
 
 	std::expected<void, std::string> save(const track_store::Store& store, const std::string& path) {
-		// Atomic write (0004): temp, flush, rename. A torn save can never be
+		// Atomic write: temp, flush, rename. A torn save can never be
 		// mistaken for state, so a failed rename deletes the temp and says so.
 		const std::string temp = path + ".tmp";
 		std::ofstream out(temp, std::ios::trunc);

@@ -8,11 +8,11 @@
 
 namespace ingest {
 
-	// One aircraft from a status snapshot (0010: readsb schema —
+	// One aircraft from a status snapshot (readsb schema —
 	// "hex" radar id, "flight" callsign, "alt_baro" ft, "gs" ground
 	// speed kt, "track" deg, "t" ICAO type designator, "squawk"
 	// transponder code, "lat"/"lon" + "nic" trust, "seen" seconds —
-	// the last three parsed since Issue 12; gs sits in every capture
+	// the last three parsed since; gs sits in every capture
 	// since 2026-11-01, t and squawk arrive when readsb has decoded
 	// them). Presence of optional keys is preserved as absence; the
 	// parser never guesses. "DLT"/"unknown"/"n/a" on alt_baro/track/gs
@@ -37,9 +37,9 @@ namespace ingest {
 	};
 
 	// One status snapshot: the ingest unit. "now" is epoch seconds.
-	// "messages" is the receiver's cumulative counter (0010 envelope);
+	// "messages" is the receiver's cumulative counter;
 	// presence is optional, but when present it is a strict integer.
-	// It feeds the status bar's msg/s rate (Issue 06); recorded files
+	// It feeds the status bar's msg/s rate (); recorded files
 	// from before it existed replay counter-less — nullopt, not zero.
 	struct Snapshot {
 		double now_secs = 0.0;
@@ -58,7 +58,7 @@ namespace ingest {
 	// Trim trailing space padding from readsb's 8-char flight labels.
 	std::string trim_flight(std::string_view flight);
 
-	// The identity rule in one place (0005): the radar id keys; the callsign is
+	// The identity rule in one place: the radar id keys; the callsign is
 	// the fallback when no radar id arrived. Anything building Aircraft by hand
 	// — tests, replay, adapters — calls this instead of re-deriving the rule.
 	std::string identity_of(std::string_view radar_id, std::string_view callsign);

@@ -1,4 +1,4 @@
-// receiver_site.cpp - Decision 0017's site lookup: a pure token scan over
+// receiver_site.cpp - site lookup: a pure token scan over
 // readsb's EnvironmentFile text plus the thin file read around it.
 #include "receiver_site.hpp"
 

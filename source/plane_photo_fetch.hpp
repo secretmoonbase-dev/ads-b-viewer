@@ -1,8 +1,8 @@
 #pragma once
 
-// plane_photo_fetch.hpp - the photo card's transfer shell (Issue 12,
-// Decision 0016): the same libcurl multi pump as tile_fetch (Decision
-// 0011) - transfers only advance inside pump(), nothing here blocks -
+// plane_photo_fetch.hpp - the photo card's transfer shell:
+// The same libcurl multi pump as tile_fetch -
+// transfers only advance inside pump(), nothing here blocks -
 // with the whole disk-store half absent: the ToS forbids caching image
 // bytes, so they travel through memory and die with the card.
 // Not linked into make test (network = no unit test, the tile_fetch
@@ -29,7 +29,7 @@ namespace plane_photo_fetch {
 	// per aircraft per its TTL, the ToS's own arithmetic).
 	class Fetcher {
 	public:
-		// The User-Agent carries the ToS contact (Decision 0016: the API
+		// The User-Agent carries the ToS contact (: the API
 		// answers only to one; viewer_config validated the pairing already).
 		explicit Fetcher(std::string user_agent);
 		~Fetcher();

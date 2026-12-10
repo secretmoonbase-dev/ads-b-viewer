@@ -13,23 +13,23 @@
 
 namespace render_glue {
 
-	// The SDL shell (Decision 0009): classic surface API only -
+	// The SDL shell (): classic surface API only -
+	// SDL_CreateRGBSurfaceWithFormat, SDL_BlitSurface, SDL_CreateSoftwareRenderer,
 	// SDL_CreateRGBSurfaceWithFormat, SDL_BlitSurface, SDL_CreateSoftwareRenderer,
 	// SDL_FreeSurface, IMG_Load. Not unit-tested (the spec's testing
 	// decisions); source/tools/render_probe proves it with pixel counts on
-	// the Plan 02 fixtures. SDL_Init/SDL_Quit belong to the entry point.
-	//
+	// the fixture tiles. SDL_Init/SDL_Quit belong to the entry point.
 	// A frame composes on one ARGB8888 surface: background, tile ring,
 	// track polylines, filled glyph blits, label blits, gear chrome - then
 	// the window copies it to screen (or the probe saves it as a BMP).
 
-	// Documented palette (story 23's quiet family): the map-under-nothing
+	// Documented palette (quiet family): the map-under-nothing
 	// background (CSS gainsboro), the dark ink for labels and chrome, and
 	// color_band::neutral_rgb as the track slate.
 	inline constexpr color_band::Color background_rgb{0xD8, 0xD8, 0xDC};
 	inline constexpr color_band::Color ink_rgb{0x2F, 0x3A, 0x45};
 
-	// The selection ring (Issue 11): amber, the only amber on screen, so
+	// The selection ring (): amber, the only amber on screen, so
 	// the ringed glyph reads at a glance over any tile.
 	inline constexpr color_band::Color highlight_rgb{0xC8, 0x8A, 0x00};
 
@@ -39,10 +39,10 @@ namespace render_glue {
 	unsigned int track_argb(int alpha);
 
 	// The label font height in px - a documented constant, not a config key
-	// (Decision 0004's schema is closed; only font_path is configurable).
+	// (schema is closed; only font_path is configurable).
 	inline constexpr int label_font_px = 14;
 
-	// The tail fade (story 23): the oldest polyline segment at tail_alpha,
+	// The tail fade (): the oldest polyline segment at tail_alpha,
 	// the newest at head_alpha, linear between.
 	inline constexpr int track_tail_alpha = 60;
 	inline constexpr int track_head_alpha = 220;
@@ -102,11 +102,11 @@ namespace render_glue {
 		SDL_Renderer* renderer_ = nullptr;
 	};
 
-	// The map base moved to map_paint (guard payment, Issue 06 named the
+	// The map base moved to map_paint (guard payment, named the
 	// split): call map_paint::draw_tiles before these layers; it fills the
 	// background from this module's documented palette. The chrome draws
 	// (gear, chip, legend, stats card, selection ring) are chrome's now -
-	// the extraction [[Design/Module Size Guards]] named, paid by Issue 12.
+	// the extraction the size guard named, paid by the split.
 
 	// map->screen pixels, the one derivation (screen_of uses
 	// map_paint::anchor_world, its comment's "one definition, no drift"):
@@ -117,7 +117,7 @@ namespace render_glue {
 
 	// One track as a slate polyline, oldest-first, alpha fading from tail
 	// to head. Off-window segments are left to SDL's clipping: culling is
-	// an icon/label concern only (story 30).
+	// an icon/label concern only ().
 	void draw_tracks(SDL_Renderer* renderer, const viewport::State& v,
 	const track_store::Entry& entry);
 

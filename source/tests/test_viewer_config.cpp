@@ -21,9 +21,9 @@ namespace {
 			{"user_agent", "ads-b-viewer/0.1"},
 			{"coloring", "on"}, {"labels", "off"}, {"tracks", "on"},
 			{"photos", "off"},
-			// color_bands lands with the color module (story 19).
+			// color_bands lands with the color module ().
 			{"color_bands", "0:8000=#4A90D9,8000:18000=#50C878,18000:=#FFD23F"},
-			// font_path lands with the label module (story 19).
+			// font_path lands with the label module ().
 			{"font_path", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"},
 		};
 	}
@@ -53,7 +53,7 @@ int main() {
 		report(!ok->photos, "photos off passes with a contact-less UA");
 		report(ok->status_url ==
 		"http://localhost:8080/skydata/aircraft.json", "status_url kept");
-		// The band table is typed by the time config hands it over (story 16).
+		// The band table is typed by the time config hands it over ().
 		report(ok->color_bands.size() == 3 &&
 		ok->color_bands[0].lo_ft == 0 && ok->color_bands[0].hi_ft == 8000 &&
 		ok->color_bands[0].color.r == 0x4A && ok->color_bands[0].color.g == 0x90 &&
@@ -64,7 +64,7 @@ int main() {
 		"font path kept verbatim");
 	}
 
-	// touch_tap_ms (Issue 11, 0015 amended): the tap duration knob keeps a
+	// touch_tap_ms (amended): the tap duration knob keeps a
 	// sane range - a 0 ms tap could never be felt, a 1 s one is a hold.
 	auto tapless = base();
 	tapless["touch_tap_ms"] = "0";
@@ -111,7 +111,7 @@ int main() {
 	report(!idle_out && want_error(idle_out.error(),
 	"'tile_rate_per_s'", "(0, 60]"), "rate of 0 rejected");
 
-	// Decision 0016: photos on demands a contact in user_agent — the API
+	// : photos on demands a contact in user_agent — the API
 	// 403s every request without one, so a contact-less pairing fails at
 	// startup instead of emptying every photo slot at runtime.
 	auto photos_no_contact = base();
@@ -145,13 +145,13 @@ int main() {
 	report(!remote_out && want_error(remote_out.error(),
 	"'status_url'", "http://localhost"), "https status_url rejected");
 
-	// Decision 0010: the status source may also be an absolute file path
+	// : the status source may also be an absolute file path
 	// (the dev host reads readsb's /run/readsb/aircraft.json directly).
 	auto file_source = base();
 	file_source["status_url"] = "/run/readsb/aircraft.json";
 	const auto file_out = viewer_config::validate(file_source);
 	report(file_out && file_out->status_url == "/run/readsb/aircraft.json",
-	"absolute status path accepted (Decision 0010)");
+	"absolute status path accepted");
 	auto relative_source = base();
 	relative_source["status_url"] = "run/readsb/aircraft.json";
 	const auto relative_out = viewer_config::validate(relative_source);

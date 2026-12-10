@@ -4,7 +4,7 @@
 
 namespace label {
 
-	// Callsign labels below aircraft icons (story 18). Text selection and
+	// Callsign labels below aircraft icons (). Text selection and
 	// placement are pure here; rasterizing the glyphs with vendored
 	// stb_truetype lives in font_stb, beside SDL.
 

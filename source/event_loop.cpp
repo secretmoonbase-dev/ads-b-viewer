@@ -1,5 +1,5 @@
-// event_loop.cpp - the loop body main.cpp held (guard payment, Issue 06):
-// three steps every iteration (Decision 0011) - event or poll deadline, then
+// event_loop.cpp - the loop body main.cpp held (guard payment, ):
+// three steps every iteration () - event or poll deadline, then
 // the tile pump, then the frame the pump asks for. Copied verbatim from
 // main: the quit-before-end_frame rule and the recentre-and-still-running
 // write-back gate are behavior, not accidents. Glue only; the frame itself
@@ -33,7 +33,7 @@ namespace event_loop {
 		using clock = std::chrono::steady_clock;
 
 		// A documented pace, not a config key: readsb rewrites the snapshot
-		// file every second (Decision 0010), so the live loop polls once per
+		// file every second (), so the live loop polls once per
 		// second and slices its waits this small to stay responsive to input.
 		constexpr double status_poll_secs = 1.0;
 		constexpr int event_slice_ms = 50;
@@ -42,11 +42,11 @@ namespace event_loop {
 		// the rate, start burst and inflight cap are the header's.
 		constexpr int pump_rounds_per_tick = 4;
 
-		// Tracks persist at exit and periodically while live (story 26): at
+		// Tracks persist at exit and periodically while live (): at
 		// status_poll_secs pace this is about a minute between saves.
 		constexpr int track_save_every_polls = 60;
 
-		// Decision 0010: file-source polling watches mtime — an unchanged file
+		// : file-source polling watches mtime — an unchanged file
 		// is re-parsed exactly once per change. A URL source has no mtime and
 		// always polls; a file stat failure polls too, so poll() delivers the
 		// fail-fast message.
@@ -63,7 +63,7 @@ namespace event_loop {
 			return when;
 		}
 
-		// Story 9: the drag-recenter write-back. viewport::commit_recenter
+		// : the drag-recenter write-back. viewport::commit_recenter
 		// announces the anchor; the same kv map keeps every other key;
 		// config_kv::save moves the bytes in by temp + rename. A failed write
 		// is reported, not fatal — the live view keeps running.
@@ -179,7 +179,7 @@ namespace event_loop {
 			if (running && deps.live_poll && clock::now() >= next_poll) {
 				next_poll = clock::now() + std::chrono::duration_cast<
 				clock::duration>(std::chrono::duration<double>(status_poll_secs));
-				// Decision 0010: a file source is re-parsed only when its
+				// : a file source is re-parsed only when its
 				// mtime moved; a URL (or a file that cannot be stat'ed) polls.
 				const auto mtime = source_mtime(deps.source);
 				const bool unchanged = mtime && last_mtime && *mtime == *last_mtime;
@@ -231,7 +231,7 @@ namespace event_loop {
 					}
 					else if (*started == tile_fetch::Start::already_cached) {
 						// landed between plan and admission: it is a completion, so
-						// it repaints like every other completion (Decision 0011).
+						// it repaints like every other completion ().
 						deps.schedule.landed(tile);
 						repaint = true;
 					}
@@ -242,7 +242,7 @@ namespace event_loop {
 						deps.schedule.landed(done->tile);
 					}
 					else {
-						// 0011: one bad tile is background for the session —
+						// One bad tile is background for the session —
 						// reported, never retried.
 						std::fprintf(stderr, "ads-b-viewer: %s\n",
 						done->result.error().c_str());
@@ -252,7 +252,7 @@ namespace event_loop {
 				}
 			}
 
-			// 4. The photo chain (Issue 12, Decision 0016; the gate is the
+			// 4. The photo chain (, ; the gate is the
 			// settings panel's live photos flag, flipped by its row tap): at most one
 			// chain per aircraft, gated by the cache - a fresh answer asks
 			// for nothing, and a fresh Meta whose bytes are not on screen

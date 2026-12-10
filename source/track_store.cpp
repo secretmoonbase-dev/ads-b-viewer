@@ -6,7 +6,7 @@ namespace track_store {
 
 	namespace {
 
-		// Decision 0010: last-heard is "now - seen"; a missing "seen" (-1) means
+		// : last-heard is "now - seen"; a missing "seen" (-1) means
 		// heard at the snapshot time.
 		double heard_at(const ingest::Aircraft& aircraft, double now_secs) {
 			return now_secs - (aircraft.seen_secs < 0.0 ? 0.0 : aircraft.seen_secs);
@@ -50,7 +50,7 @@ namespace track_store {
 		std::vector<std::string> lost;
 		for (auto it = entries_.begin(); it != entries_.end();) {
 			// Strictly greater: unheard for exactly the window is still inside
-			// it (0005's wording reads like >=; the boundary is written down).
+			// it (the original wording reads like >=; the boundary is written down).
 			const double unheard_for = at_secs - it->second.last_heard_secs;
 			if (unheard_for > static_cast<double>(unheard_secs_)) {
 				lost.push_back(it->first);
@@ -69,7 +69,7 @@ namespace track_store {
 		if (!aircraft.lat || !aircraft.lon) {
 			return;
 		}
-		// Written-down rule (0010's rewrite cadence; 0005 only says "recorded
+		// Written-down rule (rewrite cadence; the original only says "recorded
 		// position sequence"): readsb rewrites the snapshot ~1/s, so the same
 		// last-known position arrives again and again — only a changed position
 		// is a new point. Compared with the newest point only, exact doubles, so

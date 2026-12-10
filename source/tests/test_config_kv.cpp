@@ -85,7 +85,7 @@ int main() {
 	report(crlf && crlf->at("a") == "1" && crlf->at("b") == "2",
 	"CRLF endings tolerated");
 
-	// File seam (startup read; story 9's atomic recenter write-back). Scratch
+	// File seam (startup read; atomic recenter write-back). Scratch
 	// files live under build/, same pattern as track_persist's file test.
 	{
 		const std::filesystem::path scratch = "build/config_kv_scratch.kv";
@@ -104,7 +104,7 @@ int main() {
 		"load round-trips what save wrote");
 
 		// save is atomic: after success the temp file is gone, only the
-		// real file exists (temp + rename, 0004).
+		// real file exists (temp + rename).
 		report(!std::filesystem::exists(scratch.string() + ".tmp"),
 		"save leaves no temp file behind");
 

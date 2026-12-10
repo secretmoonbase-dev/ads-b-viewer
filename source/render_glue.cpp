@@ -205,7 +205,7 @@ namespace render_glue {
 		}
 	}
 
-	// draw_tiles lives in map_paint (guard payment, Issue 06): this file is
+	// draw_tiles lives in map_paint (guard payment, ): this file is
 	// the Window/chrome shell, the tile painter is its own module.
 
 	void draw_tracks(SDL_Renderer* renderer, const viewport::State& v,
@@ -259,7 +259,7 @@ namespace render_glue {
 		SDL_FreeSurface(glyph);
 	}
 
-	// draw_highlight moved to chrome (guard payment, Issue 12).
+	// draw_highlight moved to chrome (guard payment, ).
 
 	void draw_label(SDL_Surface* canvas, const font_stb::Font& font,
 	const std::string& text, const label::Box& icon_box)
@@ -276,6 +276,6 @@ namespace render_glue {
 	}
 
 	// draw_panel, draw_plane_panel, draw_status_bar and draw_legend moved
-	// to chrome (guard payment, Issue 12; [[Design/Module Size Guards]]).
+	// to chrome, as the size guard named.
 
 }

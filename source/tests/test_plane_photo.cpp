@@ -1,5 +1,5 @@
-// test_plane_photo.cpp - the photo answer's parse and cache (Issue 12,
-// Decision 0016). The happy path uses the live planespotters response
+// test_plane_photo.cpp - the photo answer's parse and cache (,
+// ). The happy path uses the live planespotters response
 // for fixture a5bb1b (fetched from the API 2026-11-08, kept verbatim
 // below: URLs out of the cache exactly as in, the ?utm_source= query on
 // the link is the API's own and stays). The cache cases are the ToS

@@ -1,4 +1,4 @@
-// qrcode.cpp - the house seam over vendored Nayuki qrcodegen (Issue 12).
+// qrcode.cpp - the house seam over vendored Nayuki qrcodegen ().
 // Upstream signals "does not fit" with exceptions (length_error/domain_
 // error paths); this is the one place that catches them and turns them
 // into nullopt - no exceptions cross out of this module. Everything else

@@ -1,7 +1,7 @@
 // status_bar.cpp - the chip's numbers and geometry. std::format and integer
 // arithmetic only; the one OS call is localtime_r for the clock text, fed by
 // a snapshot's "now" and nothing else - the module never reads a wall clock
-// or a steady clock (Decision 0014: replayed files show their recorded time).
+// or a steady clock (: replayed files show their recorded time).
 #include "status_bar.hpp"
 
 #include <array>
@@ -15,7 +15,7 @@ namespace status_bar {
 
 		// The chip's own chrome constants, px: inner text padding, and the gap
 		// to the gear - toggle_panel's documented 8 px gap, so chip and gear
-		// read as one row of chrome (Decision 0014).
+		// read as one row of chrome ().
 		constexpr int chip_pad_px = 8;
 		constexpr int gear_to_chip_gap_px = 8;
 

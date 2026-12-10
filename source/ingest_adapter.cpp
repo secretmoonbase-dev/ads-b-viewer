@@ -10,7 +10,7 @@ namespace ingest_adapter {
 
 	namespace {
 
-		// Conservatism (story 3): a wedged dump1090 is cut off fast.
+		// Conservatism (): a wedged dump1090 is cut off fast.
 		constexpr long connect_timeout_s = 2;
 		constexpr long fetch_timeout_s = 3;
 
@@ -31,7 +31,7 @@ namespace ingest_adapter {
 			return std::unexpected("ingest_adapter: status_url is empty (expected a file path or an http://localhost URL)");
 		}
 		if (!status_url.contains("://")) {
-			return status_url;   // a local file path (0010's dev-host value)
+			return status_url;   // a local file path (the dev-host value)
 		}
 		if (!is_http(status_url)) {
 			return std::unexpected("ingest_adapter: status_url \"" + status_url +

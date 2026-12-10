@@ -2,7 +2,7 @@
 // 2026-11-01): finger events only fill the finger table; the viewport moves
 // once per frame at end_frame, pinch zoom arrives in whole steps, a finger
 // joining mid-frame never fakes a pinch, and nothing moves the map after
-// the finger lifts. Plus the Issue 11 tap path (Decision 0015): the sized
+// the finger lifts. Plus the tap path (): the sized
 // touch tap through the adjudication seam - select, switch, dismiss, and
 // one panel at a time with the gear panel. controls.cpp is pure over the
 // SDL event structs, so this test hand-builds them — make test stays free
@@ -125,11 +125,11 @@ namespace {
 		report(view.zoom == 14, "zoom unchanged across an idle frame");
 	}
 
-	// Decision 0013: the pinch zooms about its midpoint, so a symmetric
+	// : the pinch zooms about its midpoint, so a symmetric
 	// squeeze whose midpoint sits 200 px right of the window centre keeps
 	// the map point under the fingertips. The old zoom_by_steps anchored at
 	// the window centre and slid that point out from under the fingers —
-	// the panel's "still a little wonky" (Issue 10).
+	// the panel's "still a little wonky" ().
 	void the_pinch_zooms_about_its_midpoint() {
 		viewport::State view = make_view(); // 1000x800: centre (500, 400)
 		toggle_panel::Panel panel;
@@ -327,7 +327,7 @@ namespace {
 		"SDL_QUIT announces quit");
 	}
 
-	// Issue 11, Decision 0015: a sized finger tap - one finger, whole
+	// , : a sized finger tap - one finger, whole
 	// gesture, <= 15 px travel, <= touch_tap_ms (default 200) - goes
 	// through the same tap_at
 	// funnel as a mouse click. The hitter stands in for plane_pick.
@@ -377,7 +377,7 @@ namespace {
 	}
 
 	// A press that misses either bound is a pan (or nothing), never a tap:
-	// Decision 0015's sizing, and a two-finger gesture is never a tap at all.
+	// sizing, and a two-finger gesture is never a tap at all.
 	void an_undersized_gesture_is_never_a_tap() {
 		viewport::State view = make_view();
 		toggle_panel::Panel panel;
@@ -406,7 +406,7 @@ namespace {
 		c.handle(touch(SDL_FINGERUP, 2, 0.6, 0.5, 150));
 		report(!sel.selected, "a two-finger gesture never taps, however still its fingers");
 
-		// The owner's knob (Decision 0015 amended): the default 200 ms
+		// The owner's knob ( amended): the default 200 ms
 		// rejects a 250 ms press; raise the bound and that press taps.
 		c.begin_frame();
 		c.handle(touch(SDL_FINGERDOWN, 1, 0.5, 0.5, 0));
@@ -484,7 +484,7 @@ namespace {
 		"a plane under the sidebar is not re-picked through it");
 	}
 
-	// Issue 12: with photos on, a tap on the card's photo slot toggles the
+	// : with photos on, a tap on the card's photo slot toggles the
 	// QR link-back in place - changed, but no selection change and no
 	// picking through the card. With photos off the same spot is plain
 	// interior again (the carve follows the panel's live photos flag). The
@@ -532,8 +532,8 @@ namespace {
 		== controls::Controls::Result::inert,
 		"with photos off the photo slot's old place is plain interior");
 
-		// The gear close clears the QR state with the selection (Issue 12
-		// meeting Decision 0015's one-panel rule): reopen with QR showing,
+		// The gear close clears the QR state with the selection (
+		// meeting one-panel rule): reopen with QR showing,
 		// tap the gear.
 		panel.photos = true;
 		sel.qr_visible = true;

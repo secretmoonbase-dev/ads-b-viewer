@@ -1,8 +1,8 @@
 #pragma once
 
-// event_loop - the one frame loop (Decision 0011's shell), extracted from
-// main.cpp when the size guard named it (Issue 06's prep, Design/Module
-// Size Guards.md). Glue, not domain: every decision belongs to the modules;
+// event_loop - the one frame loop (shell), extracted from
+// main.cpp when the size guard named it. Glue, not domain: every
+// decision belongs to the modules;
 // this file sequences them and owns the loop's clock state. The header is
 // SDL-free - controls::Controls is named, its SDL_Event consumption lives
 // in the .cpp, so only the .cpp compiles against SDL.
@@ -44,7 +44,7 @@ namespace toggle_panel {
 
 namespace event_loop {
 
-	// The pump's OSM courtesy constants (Decision 0011): admission runs at
+	// The pump's OSM courtesy constants (): admission runs at
 	// the config rate plus this start burst - bankable no further - with at
 	// most this many transfers concurrent. main builds the Pump with them;
 	// the loop drives it. OSM courtesy lives here, not in tile_fetch.
@@ -55,7 +55,7 @@ namespace event_loop {
 	// loop's collaborators, the two config paths its write-backs need, the
 	// accepted status source, and main's closures - feed (one snapshot into
 	// the store, record, repaint) and paint (one composited frame). The
-	// photo half (Issue 12, Decision 0016) is the tapped identity's panel,
+	// photo half (, ) is the tapped identity's panel,
 	// the JSON answer cache, the chain fetcher, and chrome's display slot
 	// the completions fill; the loop drives it while the settings panel's
 	// photos flag is on - the live state a row tap flips (owner request,
@@ -85,7 +85,7 @@ namespace event_loop {
 	// The loop, until quit or a store-latched refusal ends it.
 	void run(Deps& deps);
 
-	// Story 26: the state file lands atomically; a torn save can never
+	// : the state file lands atomically; a torn save can never
 	// become it. Failure is reported, never silent. run() calls it on the
 	// save cadence; main calls it at exit.
 	void save_tracks(const track_store::Store& store,

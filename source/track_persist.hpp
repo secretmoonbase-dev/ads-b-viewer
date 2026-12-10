@@ -7,7 +7,7 @@
 
 namespace track_persist {
 
-	// The thin persistence wrapper beside the pure track store (0005, story 26):
+	// The thin persistence wrapper beside the pure track store:
 	// one flat JSONL file in the state dir, one line per identity. Persistence
 	// is I/O here, never inside the pure core.
 

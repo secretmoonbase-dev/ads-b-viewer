@@ -1,4 +1,4 @@
-// test_track_persist.cpp - the reboot seam (story 26): a track store saved
+// test_track_persist.cpp - the reboot seam (): a track store saved
 // atomically to a flat file and loaded back keeps identity, state, track
 // points and last-heard, so loss aging continues across a reboot; a corrupt
 // file is refused with an actionable message and left in place for manual
@@ -44,7 +44,7 @@ namespace {
 	}
 
 	// Two snapshots, window 120: AAA11 moves (two points), BB222 holds one
-	// fix. AAA11 also carries the Issue 12 fields (gs/t/squawk) — in both
+	// fix. AAA11 also carries the fields (gs/t/squawk) — in both
 	// snapshots, so the newest state rehydrates non-absent; BB222 keeps
 	// them absent, so both directions of the presence rule are on disk.
 	track_store::Store live_store() {
@@ -121,7 +121,7 @@ int main() {
 	const auto fresh = track_persist::load(120, "build/track_persist-absent.jsonl");
 	report(fresh && fresh->entries().empty(), "a missing state file loads as an empty store");
 
-	// Old-shape lines (files saved before Issue 12, no gs/t/squawk keys)
+	// Old-shape lines (files saved before, no gs/t/squawk keys)
 	// rehydrate with absence: the new keys are additive-optional.
 	const std::string old_shape = "build/track_persist-oldshape.jsonl";
 	{
