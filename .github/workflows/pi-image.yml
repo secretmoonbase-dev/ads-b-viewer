@@ -39,9 +39,22 @@ jobs:
       - name: Bake the card image
         run: sudo tools/pi-image/make-image.sh build/ads-b-viewer image
 
+      - name: Retire the previous rolling release
+        # Deleting and re-pushing the tag does NOT retire the release:
+        # GitHub reattaches the same release object, and the release action
+        # then swaps only the assets onto the previous run's notes. Delete
+        # the release itself (404 on the first run: nothing to retire), so
+        # every run publishes a fresh release with this run's notes.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl -sf -o /dev/null -X DELETE \
+            -H "Authorization: Bearer $GITHUB_TOKEN" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/pi-image" \
+            || true
+
       - name: Point the pi-image tag at this commit
-        # A rolling release: one release, always this commit. Deleting the
-        # old tag retires its release, so the new one is unambiguous.
+        # A rolling release: one release, always this commit.
         run: |
           git fetch --force --tags origin
           if git rev-parse -q --verify refs/tags/pi-image >/dev/null \
