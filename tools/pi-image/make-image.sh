@@ -231,7 +231,8 @@ if ! [ -x "$SEED_SCRIPT" ] \
 fi
 if ! printf 'version: 2\nwifis:\n  wlan0:\n    access-points:\n      "Gate One":\n        password: "secret1"\n' | sudo tee /tmp/adsb-seed-fixture >/dev/null \
 	|| ! sudo ADSB_WIFI_SEED=/tmp/adsb-seed-fixture ADSB_WIFI_DEST=/tmp/adsb-seed-out sh "$SEED_SCRIPT" 2>/dev/null \
-	|| ! grep -q 'ssid=Gate One' /tmp/adsb-seed-out/adsb-Gate_One.nmconnection; then
+	|| ! grep -q 'ssid=Gate One' /tmp/adsb-seed-out/adsb-Gate_One.nmconnection \
+	|| ! grep -q 'psk-flags=1' /tmp/adsb-seed-out/adsb-Gate_One.nmconnection; then
 	fail "wifi seed hook fails its fixture"
 fi
 sudo rm -rf /tmp/adsb-seed-fixture /tmp/adsb-seed-out

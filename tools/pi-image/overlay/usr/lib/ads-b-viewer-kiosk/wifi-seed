@@ -73,7 +73,13 @@ printf '%s\n' "$pairs" | while IFS="$TAB" read -r ssid psk; do
 		echo "wifi-seed: cannot create temp in $dest" >&2
 		continue
 	}
-	printf '[connection]\nid=adsb-%s\ntype=wifi\nautoconnect=true\n\n[wifi]\nmode=infrastructure\nssid=%s\n\n[wifi-security]\nkey-mgmt=wpa-psk\npsk=%s\n\n[ipv4]\nmethod=auto\n\n[ipv6]\nmethod=auto\n' "$fname" "$ssid" "$psk" >"$tmp"
+	# psk-flags=1: the value is a PASSPHRASE, always. A 64-hex-char
+	# password is otherwise taken as a raw precomputed PSK (hardware
+	# round 4: a 64-hex Lanpad key produced a structurally perfect
+	# keyfile and no network — the router derives from the passphrase,
+	# NM would not). Forcing the flag makes NM derive the PSK with the
+	# SSID as salt (NM >= 1.44; trixie ships 1.52).
+	printf '[connection]\nid=adsb-%s\ntype=wifi\nautoconnect=true\n\n[wifi]\nmode=infrastructure\nssid=%s\n\n[wifi-security]\nkey-mgmt=wpa-psk\npsk=%s\npsk-flags=1\n\n[ipv4]\nmethod=auto\n\n[ipv6]\nmethod=auto\n' "$fname" "$ssid" "$psk" >"$tmp"
 	chmod 600 "$tmp"
 	mv "$tmp" "$dest/adsb-$fname.nmconnection"
 	echo "wifi-seed: wrote adsb-$fname.nmconnection for SSID $ssid" >&2
