@@ -91,6 +91,17 @@ sudo mount -t proc proc "$MNT/proc"
 sudo mount -t sysfs sys "$MNT/sys"
 sudo cp /etc/resolv.conf "$MNT/etc/resolv.conf"
 
+# The card rootfs is UNEXPANDED at bake time (it grows on the card's first
+# boot), leaving only tens of MB of headroom — a chroot apt step that parks
+# its download cache on the card runs the bake out of space (CI run,
+# 2026-12-11: the readsb build-dep install died in /var/cache/apt/archives
+# with 8 MB to fetch). Every transient bake artifact — apt's archive dir,
+# the readsb build tree with its object files and built .deb — is
+# bind-mounted from the runner's disk, so the card holds only what ships.
+BAKE_WORK="$PWD/.bake-work"
+mkdir -p "$BAKE_WORK/apt-cache"
+sudo mount --bind "$BAKE_WORK/apt-cache" "$MNT/var/cache/apt/archives"
+
 # The current base image ships the pi user disabled — locked password and a
 # /usr/sbin/nologin shell — and its enabled first-boot userconfig.service pops
 # an interactive "rename the pi user" wizard unless /boot/firmware carries a
@@ -142,20 +153,25 @@ READSB_SHA=321931802d89f1695a38f6dfb0a64ba5c1211be4
 READSB_BUILD_DEPS=(build-essential debhelper pkg-config help2man
 	libncurses-dev zlib1g-dev libzstd-dev libusb-1.0-0-dev librtlsdr-dev)
 echo "installing the receiver stack (readsb $READSB_TAG, native chroot build)"
-rm -rf "$OUT_DIR/readsb-$READSB_TAG"
-git clone --quiet --depth 1 --branch "$READSB_TAG" https://github.com/wiedehopf/readsb "$OUT_DIR/readsb-$READSB_TAG"
-if [ "$(git -C "$OUT_DIR/readsb-$READSB_TAG" rev-parse HEAD)" != "$READSB_SHA" ]; then
+# The tree lives on the runner's disk and is bind-mounted one level ABOVE
+# its own dir, so dpkg-buildpackage's artifacts (written to the source
+# tree's parent) land on the runner too — the card sees the build only as a
+# mount point, never as used space.
+mkdir -p "$BAKE_WORK/readsb-work"
+git clone --quiet --depth 1 --branch "$READSB_TAG" https://github.com/wiedehopf/readsb "$BAKE_WORK/readsb-work/readsb"
+if [ "$(git -C "$BAKE_WORK/readsb-work/readsb" rev-parse HEAD)" != "$READSB_SHA" ]; then
 	fail "readsb $READSB_TAG does not resolve to $READSB_SHA — re-verify the pin before changing it"
 fi
-sudo cp -a "$OUT_DIR/readsb-$READSB_TAG" "$MNT/tmp/readsb-build"
-rm -rf "$OUT_DIR/readsb-$READSB_TAG"
+sudo mkdir -p "$MNT/tmp/readsb-work"
+sudo mount --bind "$BAKE_WORK/readsb-work" "$MNT/tmp/readsb-work"
 sudo chroot "$MNT" apt-get install -y --no-install-recommends "${READSB_BUILD_DEPS[@]}"
 # The upstream's own invocation, verbatim from its README: -b for binary-only,
 # -uc so the chroot is never asked to debsign the .changes it cannot sign.
-sudo chroot "$MNT" sh -c 'cd /tmp/readsb-build && dpkg-buildpackage -b -ui -uc -us --build-profiles=rtlsdr'
-sudo chroot "$MNT" sh -c 'apt-get install -y /tmp/readsb_*.deb'
+sudo chroot "$MNT" sh -c 'cd /tmp/readsb-work/readsb && dpkg-buildpackage -b -ui -uc -us --build-profiles=rtlsdr'
+sudo chroot "$MNT" sh -c 'apt-get install -y /tmp/readsb-work/readsb_*.deb'
 sudo chroot "$MNT" apt-get purge -y --auto-remove "${READSB_BUILD_DEPS[@]}"
-sudo chroot "$MNT" sh -c 'rm -rf /tmp/readsb-build /tmp/readsb_*.deb /tmp/readsb_*.changes /tmp/readsb_*.buildinfo'
+sudo umount "$MNT/tmp/readsb-work"
+sudo rmdir "$MNT/tmp/readsb-work"
 # The package default enables network listeners (NET_OPTIONS with --net and
 # five ports) — the card posture is the overlay's own file, installed over
 # it after the package lands: decode the stick, 1 s snapshots (the unit's
@@ -258,6 +274,12 @@ fi
 if ! grep -q '^readsb:' "$MNT/etc/passwd" || ! grep -q '^plugdev:.*readsb' "$MNT/etc/group"; then
 	fail "readsb service user or its plugdev membership missing"
 fi
+
+# Release the host-side scratch mounts and drop the scratch tree — the
+# out-dir carries only card artifacts. (umount -R below would catch these
+# too; naming them keeps the mount set explicit.)
+sudo umount "$MNT/var/cache/apt/archives"
+rm -rf "$BAKE_WORK"
 
 echo "packing the card image"
 sudo umount -R "$MNT"
