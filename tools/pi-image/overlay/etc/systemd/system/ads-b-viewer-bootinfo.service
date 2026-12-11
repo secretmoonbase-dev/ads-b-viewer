@@ -1,0 +1,16 @@
+# bootinfo: one record per boot of the radio/network state, written to
+# /boot/firmware/bootinfo.txt — readable from any machine that remounts
+# the card, no serial console needed (headless kiosk field forensics;
+# complements the now-persistent journal). One-shot, ~25 s after
+# NetworkManager is up so the first wifi attempt has settled.
+[Unit]
+Description=ads-b-viewer kiosk: record boot radio/network state to the boot partition
+After=NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecStartPre=/usr/bin/sleep 25
+ExecStart=/usr/lib/ads-b-viewer-kiosk/bootinfo
+
+[Install]
+WantedBy=multi-user.target
