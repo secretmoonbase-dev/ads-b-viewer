@@ -121,7 +121,7 @@ sudo rm -rf "$MNT/var/lib/apt/lists"
 # mounted filesystem before it ships. Fail loudly; a card that silently loses
 # its kiosk wiring wastes someone's afternoon on hardware CI cannot reach.
 echo "verifying the baked card"
-AUTOLOGIN_DROPIN="$MNT/etc/systemd/system/getty@tty1.service.d/autologin.conf"
+AUTOLOGIN_DROPIN="$MNT/etc/systemd/system/getty@tty1.service.d/kiosk-autologin.conf"
 AUTOLOGIN_WRAPPER="$MNT/usr/lib/ads-b-viewer-kiosk/autologin-getty"
 if ! [ -x "$AUTOLOGIN_WRAPPER" ] || ! grep -q 'getent passwd 1000' "$AUTOLOGIN_WRAPPER"; then
 	fail "autologin wrapper missing, not executable, or not uid-resolving"
@@ -130,6 +130,16 @@ if ! grep -q '/usr/lib/ads-b-viewer-kiosk/autologin-getty' "$AUTOLOGIN_DROPIN" \
 	|| grep -q -- '--autologin' "$AUTOLOGIN_DROPIN"; then
 	fail "autologin drop-in must exec the wrapper and name no user"
 fi
+# getty@tty1.service.d/autologin.conf and raspi-config-override.conf belong
+# to raspi-config: its do_boot_behaviour (run by the first-boot
+# customization flow) deletes or rewrites exactly those names — a kiosk
+# drop-in under either name dies on the operator's first boot, not ours
+# (Issue 14: the 2026-12-11 hardware rounds).
+for reserved in autologin.conf raspi-config-override.conf; do
+	if [ -e "$MNT/etc/systemd/system/getty@tty1.service.d/$reserved" ]; then
+		fail "getty@tty1.service.d/$reserved is reserved for raspi-config — first boot deletes it"
+	fi
+done
 if ! [ -f "$MNT/etc/profile.d/ads-b-viewer-kiosk.sh" ] || ! [ -f "$MNT/etc/xdg/labwc/autostart" ]; then
 	fail "system-level kiosk chain (profile.d guard, /etc/xdg labwc autostart) incomplete"
 fi
