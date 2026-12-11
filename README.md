@@ -41,13 +41,22 @@ defaults, so you can see the whole UI before buying the dongle.
 
 The card autologs into the console, starts the labwc Wayland session, and
 opens the viewer fullscreen. There is deliberately no config file on the card:
-the viewer logs the defaults it is using to `/home/pi/ads-b-viewer.log` and
-opens the map at a stand-in location. Drag to your location and lift a finger —
-your home position is saved to the card, and taps open the plane card.
+the viewer logs the defaults it is using to `ads-b-viewer.log` in the kiosk
+user's home and opens the map at a stand-in location. Drag to your location
+and lift a finger — your home position is saved to the card, and taps open
+the plane card.
 
-One safety note: the console autologs in as `pi`, and SSH ships disabled the
-way Raspberry Pi OS disables it. Set a password before putting this card on a
-network you do not own.
+**Raspberry Pi Imager customization: supported.** Its OS customization settings
+(gear icon: wifi, hostname, SSH, your own username) are stock OS behavior, and
+the kiosk follows the first user — the console account the OS creates, by uid,
+wherever the OS renames it — so a customized card of any username still boots
+straight to the fullscreen map.
+
+One safety note: an uncustomized card boots on wired ethernet with the
+first-boot wizard pre-answered, the first user's password randomized when the
+image is built, and SSH disabled. Customization is the supported way to enable
+SSH and set a known password before putting this card on a network you do not
+own.
 
 ## Building from source
 

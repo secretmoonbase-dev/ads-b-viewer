@@ -1,0 +1,6 @@
+# Kiosk viewer, one process below labwc: fullscreen, log beside the home
+# directory. The session's WAYLAND_DISPLAY/XDG_RUNTIME_DIR come from logind.
+# Home is looked up live by uid: the OS's first-boot machinery can rename and
+# move the first user's home after the session environment was set.
+kiosk_home=$(getent passwd "$(id -u)" | cut -d: -f6)
+/opt/ads-b-viewer/ads-b-viewer --fullscreen >>"${kiosk_home:-/tmp}/ads-b-viewer.log" 2>&1 &

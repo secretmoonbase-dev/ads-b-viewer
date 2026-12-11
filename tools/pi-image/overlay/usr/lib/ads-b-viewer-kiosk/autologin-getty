@@ -1,0 +1,10 @@
+#!/bin/sh
+# Kiosk autologin: getty autologs in whoever currently owns uid 1000 — the
+# first user, whatever name the OS has renamed that account to. Resolved at
+# every boot, so a first-boot rename and a later rename both land on the
+# current name. Nobody owns uid 1000: fall through to the plain login prompt.
+user=$(getent passwd 1000 | cut -d: -f1)
+if [ -n "$user" ]; then
+	exec /sbin/agetty --autologin "$user" "$@"
+fi
+exec /sbin/agetty "$@"

@@ -9,8 +9,18 @@
 # the same arch the card boots.
 #
 # What the card ends up running (the manual Pi recipe, restated in files):
-#   - getty autologin as pi on tty1 (overlay drop-in), tty1 guard starts labwc
-#   - labwc autostart launches /opt/ads-b-viewer/ads-b-viewer --fullscreen
+#   - getty@tty1 autologins whoever currently owns uid 1000 — the overlay
+#     drop-in execs a wrapper that resolves uid 1000 at every boot, so the
+#     OS's first-boot rename of the first user (what Raspberry Pi Imager's
+#     customization triggers) cannot strand the kiosk; nobody owns uid 1000
+#     and getty falls back to the plain login prompt
+#   - the first user's tty1 login shell execs labwc (/etc/profile.d guard)
+#   - labwc autostarts /opt/ads-b-viewer/ads-b-viewer --fullscreen from
+#     /etc/xdg/labwc/autostart — the chain is system-level; a home-dir
+#     autostart would override the system one, so homes stay kiosk-free
+#   - the first user's password is random per bake and ssh is disabled (stock
+#     Raspberry Pi OS ships ssh enabled); Raspberry Pi Imager customization
+#     is the supported path to wifi/ssh/a chosen user and password
 #   - no config.kv on the card: the viewer logs the miss and boots on
 #     built-in defaults (site from /etc/default/readsb if the receiver stack is
 #     installed, else the stand-in); one pan + lift writes home
@@ -22,7 +32,12 @@ BASE_URL=https://downloads.raspberrypi.org/raspios_lite_arm64_latest
 OVERLAY_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/overlay"
 MNT=/mnt/card
 
-[ -f "$APP_BINARY" ] || { echo "make-image.sh: no binary at $APP_BINARY (run make app first)" >&2; exit 1; }
+fail() {
+	echo "make-image.sh: $1" >&2
+	exit 1
+}
+
+[ -f "$APP_BINARY" ] || fail "no binary at $APP_BINARY (run make app first)"
 # Absolutize before the cd below: the binary path arrives relative to the
 # caller's directory (the workflow passes build/ads-b-viewer), and every
 # path after cd "$OUT_DIR" would otherwise resolve against the out-dir.
@@ -49,22 +64,11 @@ sudo mount "${LOOP}p1" "$MNT/boot/firmware"      # RPi OS boot partition
 
 echo "installing the viewer and the kiosk wiring"
 sudo install -Dm 755 "$APP_BINARY" "$MNT/opt/ads-b-viewer/ads-b-viewer"
+# The whole kiosk chain is in the overlay — system paths only. Nothing
+# kiosk-related goes into any user's home: Imager customization renames (or
+# replaces) the first user, and a home-dir labwc autostart would override the
+# system one.
 sudo cp -a "$OVERLAY_DIR/." "$MNT/"
-
-# The tty1 kiosk launcher, appended to pi's .bashrc as three guarded lines:
-# it only execs labwc on the autologin console, never from ssh or a shell
-# that already has a session.
-if ! sudo grep -q labwc "$MNT/home/pi/.bashrc"; then
-	sudo tee -a "$MNT/home/pi/.bashrc" >/dev/null <<'KIOSK'
-
-# Kiosk (ads-b-viewer): start the panel session on the autologin console.
-if [ -z "${WAYLAND_DISPLAY:-}" ] && [ "$(tty)" = "/dev/tty1" ]; then
-	exec labwc
-fi
-KIOSK
-fi
-sudo chown 1000:1000 "$MNT/home/pi/.bashrc"
-sudo chown -R 1000:1000 "$MNT/home/pi/.config"
 
 # Every chroot below needs the pseudo-filesystems mounted: chpasswd's
 # password hashing wants a randomness source, apt wants DNS.
@@ -77,13 +81,24 @@ sudo cp /etc/resolv.conf "$MNT/etc/resolv.conf"
 # The current base image ships the pi user disabled — locked password and a
 # /usr/sbin/nologin shell — and its enabled first-boot userconfig.service pops
 # an interactive "rename the pi user" wizard unless /boot/firmware carries a
-# userconf.txt. A nologin shell also dooms `agetty --autologin pi`, which
-# execs the passwd shell. Do at bake time exactly what that wizard's helper
-# would do, plus feed the wizard a pre-answered non-interactive config:
-echo 'pi:raspberry' | sudo chroot "$MNT" chpasswd
+# userconf.txt. A nologin shell also dooms autologin, which execs the passwd
+# shell. Do at bake time exactly what that wizard's helper would do, plus feed
+# the wizard a pre-answered non-interactive config. The password is a random
+# per-bake string: console autologin needs no password, and a published
+# constant on a download-and-plug-straight-into-the-internet card is a
+# liability. userconf.txt carries the real hash, so the first-boot machinery
+# stays happy; only Imager customization (which overwrites that file) or a
+# later password change can set a known one.
+echo "pi:$(openssl rand -base64 18)" | sudo chroot "$MNT" chpasswd
 sudo chroot "$MNT" usermod -s /bin/bash pi
 PI_HASH=$(sudo chroot "$MNT" getent shadow pi | cut -d: -f2)
 echo "pi:$PI_HASH" | sudo tee "$MNT/boot/firmware/userconf.txt" >/dev/null
+
+# Stock Raspberry Pi OS ships ssh ENABLED (ssh.service/ssh.socket wants
+# symlinks in the base image) — disable it in the bake. Remote access is the
+# operator's to ask for: Imager customization re-enables ssh and sets a known
+# password.
+sudo chroot "$MNT" systemctl disable ssh.service ssh.socket
 
 echo "installing the card's runtime packages (native chroot)"
 sudo chroot "$MNT" apt-get update
@@ -96,6 +111,34 @@ sudo chroot "$MNT" apt-get install -y --no-install-recommends \
 	fonts-dejavu-core libegl1 libgl1 libgl1-mesa-dri
 sudo chroot "$MNT" apt-get clean
 sudo rm -rf "$MNT/var/lib/apt/lists"
+
+# Verification of the artifact itself — the release gate is static: every
+# property that makes the card survive Imager customization is checked on the
+# mounted filesystem before it ships. Fail loudly; a card that silently loses
+# its kiosk wiring wastes someone's afternoon on hardware CI cannot reach.
+echo "verifying the baked card"
+AUTOLOGIN_DROPIN="$MNT/etc/systemd/system/getty@tty1.service.d/autologin.conf"
+AUTOLOGIN_WRAPPER="$MNT/usr/lib/ads-b-viewer-kiosk/autologin-getty"
+if ! [ -x "$AUTOLOGIN_WRAPPER" ] || ! grep -q 'getent passwd 1000' "$AUTOLOGIN_WRAPPER"; then
+	fail "autologin wrapper missing, not executable, or not uid-resolving"
+fi
+if ! grep -q '/usr/lib/ads-b-viewer-kiosk/autologin-getty' "$AUTOLOGIN_DROPIN" \
+	|| grep -q -- '--autologin' "$AUTOLOGIN_DROPIN"; then
+	fail "autologin drop-in must exec the wrapper and name no user"
+fi
+if ! [ -f "$MNT/etc/profile.d/ads-b-viewer-kiosk.sh" ] || ! [ -f "$MNT/etc/xdg/labwc/autostart" ]; then
+	fail "system-level kiosk chain (profile.d guard, /etc/xdg labwc autostart) incomplete"
+fi
+if sudo grep -rlq labwc "$MNT/home" 2>/dev/null || [ -n "$(find "$MNT/home" -name labwc -print -quit)" ]; then
+	fail "kiosk files found under a home directory"
+fi
+if [ -n "$(find "$MNT/etc/systemd/system" \( -name 'ssh.service' -o -name 'ssh.socket' -o -name 'sshd.service' \) -print -quit)" ]; then
+	fail "ssh wants symlinks still enabled in the image"
+fi
+if ! grep -Eq '^[A-Za-z0-9_-]+:\$' "$MNT/boot/firmware/userconf.txt" \
+	|| grep -q raspberry "$MNT/boot/firmware/userconf.txt"; then
+	fail "userconf.txt missing or without a real (non-raspberry) password hash"
+fi
 
 echo "packing the card image"
 sudo umount -R "$MNT"
