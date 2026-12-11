@@ -109,6 +109,10 @@ sudo chroot "$MNT" apt-get update
 sudo chroot "$MNT" apt-get install -y --no-install-recommends \
 	labwc libsdl2-2.0-0 libsdl2-image-2.0-0 libcurl4t64 \
 	fonts-dejavu-core libegl1 libgl1 libgl1-mesa-dri
+# The kiosk chain depends on labwc searching XDG_CONFIG_DIRS — it reads
+# /etc/xdg/labwc/autostart when the user has none, and runs autostart as one
+# whole shell script. Verified against labwc 0.8.3, the trixie build the base
+# ships; re-verify against the base's labwc when the alias moves.
 sudo chroot "$MNT" apt-get clean
 sudo rm -rf "$MNT/var/lib/apt/lists"
 
