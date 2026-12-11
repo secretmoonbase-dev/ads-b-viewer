@@ -28,15 +28,15 @@
 #     version the ingest was proved against) built in the chroot with the
 #     upstream's own debian packaging, RTL-SDR build profile; its service is
 #     enabled with the card posture in /etc/default/readsb: decode the Pro
-#     Stick, snapshot to /run/readsb every second, listen on nothing, bake no
+#     Stick Plus, snapshot to /run/readsb every second, listen on nothing, bake no
 #     site coordinates; the DVB driver that would claim the stick is
 #     blacklisted, and the build deps are purged once the package is in
 #   - the first user's password is random per bake and ssh is disabled (stock
 #     Raspberry Pi OS ships ssh enabled); Raspberry Pi Imager customization
 #     is the supported path to wifi/ssh/a chosen user and password
 #   - no config.kv on the card: the viewer logs the miss and boots on
-#     built-in defaults (site from /etc/default/readsb if the receiver stack is
-#     installed, else the stand-in); one pan + lift writes home
+#     built-in defaults; the receiver stack ships without site coordinates on
+#     purpose, so the stand-in opens the map; one pan + lift writes home
 set -euo pipefail
 
 APP_BINARY=${1:?usage: make-image.sh <built-binary> <out-dir>}
@@ -137,6 +137,10 @@ sudo chroot "$MNT" apt-get install -y --no-install-recommends \
 # someone's card. Build deps are purged once the package is in.
 READSB_TAG=v3.16.21
 READSB_SHA=321931802d89f1695a38f6dfb0a64ba5c1211be4
+# One list, install and purge read the same one: a one-sided edit here would
+# leak a build tool into the published card.
+READSB_BUILD_DEPS=(build-essential debhelper pkg-config help2man
+	libncurses-dev zlib1g-dev libzstd-dev libusb-1.0-0-dev librtlsdr-dev)
 echo "installing the receiver stack (readsb $READSB_TAG, native chroot build)"
 rm -rf "$OUT_DIR/readsb-$READSB_TAG"
 git clone --quiet --depth 1 --branch "$READSB_TAG" https://github.com/wiedehopf/readsb "$OUT_DIR/readsb-$READSB_TAG"
@@ -145,14 +149,12 @@ if [ "$(git -C "$OUT_DIR/readsb-$READSB_TAG" rev-parse HEAD)" != "$READSB_SHA" ]
 fi
 sudo cp -a "$OUT_DIR/readsb-$READSB_TAG" "$MNT/tmp/readsb-build"
 rm -rf "$OUT_DIR/readsb-$READSB_TAG"
-sudo chroot "$MNT" apt-get install -y --no-install-recommends \
-	build-essential debhelper pkg-config help2man \
-	libncurses-dev zlib1g-dev libzstd-dev libusb-1.0-0-dev librtlsdr-dev
+sudo chroot "$MNT" apt-get install -y --no-install-recommends "${READSB_BUILD_DEPS[@]}"
+# The upstream's own invocation, verbatim from its README: -b for binary-only,
+# -uc so the chroot is never asked to debsign the .changes it cannot sign.
 sudo chroot "$MNT" sh -c 'cd /tmp/readsb-build && dpkg-buildpackage -b -ui -uc -us --build-profiles=rtlsdr'
 sudo chroot "$MNT" sh -c 'apt-get install -y /tmp/readsb_*.deb'
-sudo chroot "$MNT" apt-get purge -y --auto-remove \
-	build-essential debhelper pkg-config help2man \
-	libncurses-dev zlib1g-dev libzstd-dev libusb-1.0-0-dev librtlsdr-dev
+sudo chroot "$MNT" apt-get purge -y --auto-remove "${READSB_BUILD_DEPS[@]}"
 sudo chroot "$MNT" sh -c 'rm -rf /tmp/readsb-build /tmp/readsb_*.deb /tmp/readsb_*.changes /tmp/readsb_*.buildinfo'
 # The package default enables network listeners (NET_OPTIONS with --net and
 # five ports) — the card posture is the overlay's own file, installed over
@@ -160,6 +162,11 @@ sudo chroot "$MNT" sh -c 'rm -rf /tmp/readsb-build /tmp/readsb_*.deb /tmp/readsb
 # ExecStart already passes --write-json /run/readsb; the JSON writer thread
 # needs no --net), zero listeners, and no --lat/--lon — the card bakes no
 # site coordinates (first-run defaults; one pan+lift writes config.kv).
+# The posture file deliberately does NOT sit at overlay/etc/default/readsb:
+# the wholesale cp -a above would land it before dpkg installs readsb, and
+# dpkg's new-conffile handling would then decide the card's posture on the
+# package's terms. Under the kiosk payload dir it is copied only here, after
+# the package lands.
 sudo install -Dm 644 "$OVERLAY_DIR/usr/lib/ads-b-viewer-kiosk/readsb.default" "$MNT/etc/default/readsb"
 sudo chroot "$MNT" systemctl enable readsb.service
 
