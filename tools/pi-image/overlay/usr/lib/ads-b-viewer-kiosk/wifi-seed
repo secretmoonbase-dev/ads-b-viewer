@@ -1,0 +1,80 @@
+#!/bin/sh
+# wifi-seed — one concern: turn Raspberry Pi Imager's wifi seed
+# (/boot/firmware/network-config, the cloud-init network-config shape)
+# into persistent NetworkManager keyfiles, so a customized card's wifi
+# works on every boot, not just ones where the OS's own path happens to
+# land. That path is broken in the shipped base as of 2026-12-11: the
+# cloud.cfg names a netplan_nm_patch glue module the packaged cloud-init
+# (25.2-1~bpo13+1+rpt20, newest in the archive) does not contain, the
+# netplan render lands no config on disk, and the same cloud-init's
+# NetworkManager renderer has no wireless support — so the seed
+# evaporates and NM never even tries (hardware round, both cards
+# offline at first boot).
+#
+# Parse only Imager's bounded shape (version: 2, wifis:, access-points:,
+# optional quoted SSIDs, password: lines); anything else is logged and
+# skipped, never guessed. Idempotent: an SSID already in
+# system-connections wins — operator edits are never overwritten.
+# Atomic writes (temp + rename), keyfiles 0600.
+# ADSB_WIFI_SEED / ADSB_WIFI_DEST redirect the paths (bake-time test
+# hook); production leaves them unset.
+
+seed=${ADSB_WIFI_SEED:-/boot/firmware/network-config}
+dest=${ADSB_WIFI_DEST:-/etc/NetworkManager/system-connections}
+
+if [ ! -r "$seed" ]; then
+	exit 0
+fi
+
+TAB="$(printf '\t')"
+pairs=$(awk '
+	/^[A-Za-z]/ { inw = 0; ap = 0 }
+	/^wifis:[[:space:]]*$/ { inw = 1; next }
+	inw && /^[[:space:]]+access-points:[[:space:]]*$/ { ap = 1; next }
+	ap && /^[[:space:]]+password:[[:space:]]/ {
+		if (ssid != "") {
+			v = $0
+			sub(/^[[:space:]]+password:[[:space:]]*/, "", v)
+			sub(/[[:space:]]+$/, "", v)
+			gsub(/^"|"$/, "", v)
+			print ssid "\t" v
+		}
+		ssid = ""
+		next
+	}
+	ap && /^[[:space:]]+[^[:space:]].*:[[:space:]]*$/ {
+		s = $0
+		sub(/[[:space:]]*:[[:space:]]*$/, "", s)
+		sub(/^[[:space:]]+/, "", s)
+		gsub(/^"|"$/, "", s)
+		ssid = s
+		next
+	}
+	END { }
+' "$seed")
+
+if [ -z "$pairs" ]; then
+	exit 0
+fi
+
+mkdir -p "$dest"
+printf '%s\n' "$pairs" | while IFS="$TAB" read -r ssid psk; do
+	[ -n "$ssid" ] || continue
+	if grep -qs "^ssid=$ssid$" "$dest"/*.nmconnection 2>/dev/null; then
+		continue
+	fi
+	if [ -z "$psk" ]; then
+		echo "wifi-seed: $ssid has no password: line — skipped" >&2
+		continue
+	fi
+	fname=$(printf '%s' "$ssid" | tr -c 'A-Za-z0-9._-' '_')
+	tmp="$dest/.adsb-$fname.XXXXXX"
+	tmp=$(mktemp "$tmp") || {
+		echo "wifi-seed: cannot create temp in $dest" >&2
+		continue
+	}
+	printf '[connection]\nid=adsb-%s\ntype=wifi\nautoconnect=true\n\n[wifi]\nmode=infrastructure\nssid=%s\n\n[wifi-security]\nkey-mgmt=wpa-psk\npsk=%s\n\n[ipv4]\nmethod=auto\n\n[ipv6]\nmethod=auto\n' "$fname" "$ssid" "$psk" >"$tmp"
+	chmod 600 "$tmp"
+	mv "$tmp" "$dest/adsb-$fname.nmconnection"
+	echo "wifi-seed: wrote adsb-$fname.nmconnection for SSID $ssid" >&2
+done

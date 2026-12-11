@@ -1,0 +1,17 @@
+# wifi-seed: converts Raspberry Pi Imager's network-config seed (on the
+# boot FAT, readable once local filesystems are mounted) into persistent
+# NetworkManager keyfiles, before NetworkManager starts so the keyfiles
+# are live from the first connection attempt. Cheap and idempotent: runs
+# every boot; existing SSID profiles are left alone. The OS's own seed
+# path is broken in the shipped base (see the script header).
+[Unit]
+Description=ads-b-viewer kiosk: turn the Imager wifi seed into NetworkManager keyfiles
+After=local-fs.target
+Before=NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/ads-b-viewer-kiosk/wifi-seed
+
+[Install]
+WantedBy=multi-user.target

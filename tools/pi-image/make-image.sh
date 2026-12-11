@@ -18,6 +18,12 @@
 #   - labwc autostarts /opt/ads-b-viewer/ads-b-viewer --fullscreen from
 #     /etc/xdg/labwc/autostart — the chain is system-level; a home-dir
 #     autostart would override the system one, so homes stay kiosk-free
+#   - Imager customization's wifi (a cloud-init network-config seed on the
+#     boot FAT) becomes persistent NetworkManager keyfiles via the
+#     wifi-seed hook (unit runs before NetworkManager, every boot,
+#     idempotent) — the base's own seed->NM path is broken as shipped
+#     (missing netplan_nm_patch glue, no wireless in its NM renderer),
+#     which left customized cards with no wifi config at all
 #   - the first user's password is random per bake and ssh is disabled (stock
 #     Raspberry Pi OS ships ssh enabled); Raspberry Pi Imager customization
 #     is the supported path to wifi/ssh/a chosen user and password
@@ -143,6 +149,25 @@ done
 if ! [ -f "$MNT/etc/profile.d/ads-b-viewer-kiosk.sh" ] || ! [ -f "$MNT/etc/xdg/labwc/autostart" ]; then
 	fail "system-level kiosk chain (profile.d guard, /etc/xdg labwc autostart) incomplete"
 fi
+# Imager's wifi lands in a cloud-init network-config seed on the boot
+# FAT; the base's own path to NetworkManager is broken as shipped
+# (cloud.cfg names a netplan_nm_patch glue module the packaged
+# cloud-init lacks, the netplan render persists nothing, and that
+# cloud-init's NM renderer has no wireless support — card forensics
+# 2026-12-11). The overlay's wifi-seed hook converts the seed itself;
+# the hook must install AND pass its fixture before the image ships.
+SEED_SCRIPT="$MNT/usr/lib/ads-b-viewer-kiosk/wifi-seed"
+if ! [ -x "$SEED_SCRIPT" ] \
+	|| ! [ -f "$MNT/etc/systemd/system/ads-b-viewer-wifi-seed.service" ] \
+	|| [ ! -L "$MNT/etc/systemd/system/multi-user.target.wants/ads-b-viewer-wifi-seed.service" ]; then
+	fail "wifi seed hook (script, unit, or enable symlink) missing"
+fi
+if ! printf 'version: 2\nwifis:\n  wlan0:\n    access-points:\n      "Gate One":\n        password: "secret1"\n' | sudo tee /tmp/adsb-seed-fixture >/dev/null \
+	|| ! sudo ADSB_WIFI_SEED=/tmp/adsb-seed-fixture ADSB_WIFI_DEST=/tmp/adsb-seed-out sh "$SEED_SCRIPT" 2>/dev/null \
+	|| ! grep -q 'ssid=Gate One' /tmp/adsb-seed-out/adsb-Gate_One.nmconnection; then
+	fail "wifi seed hook fails its fixture"
+fi
+sudo rm -rf /tmp/adsb-seed-fixture /tmp/adsb-seed-out
 if sudo grep -rlq labwc "$MNT/home" 2>/dev/null || [ -n "$(find "$MNT/home" -name labwc -print -quit)" ]; then
 	fail "kiosk files found under a home directory"
 fi
