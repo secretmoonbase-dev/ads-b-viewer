@@ -23,11 +23,12 @@ The kiosk card is built for exactly this kit:
 - **10" touchscreen** — ELECROW 1280x800 portable monitor, video over HDMI,
   capacitive touch over USB — [Amazon](https://www.amazon.com/ELECROW-Portable-Monitor-1280x800-Raspberry/dp/B0BHHQLKPY)
 
-The card carries the viewer. For **live** aircraft the Pi also needs a receiver
-stack (e.g. `readsb` / `dump1090-fa`, as shipped by the tar1090 image or its
-standalone installer) — the viewer picks up `/run/readsb/aircraft.json` from it
-with zero configuration. Without a receiver the map still boots on its built-in
-defaults, so you can see the whole UI before buying the dongle.
+The card carries the viewer **and the receiver stack** (readsb): plug in the
+Pro Stick Plus and the viewer picks up `/run/readsb/aircraft.json` on its own,
+with zero configuration and nothing listening on the network. The USB dongle
+is the only physical thing left to install. Without a stick the map still
+boots on its built-in defaults, so you can see the whole UI before buying the
+dongle.
 
 ## Install — write the card and go
 

@@ -1,0 +1,12 @@
+# readsb configuration — the ads-b-viewer card posture. The bake installs
+# this file over the upstream package default (which enables --net and five
+# listener ports). The card's contract: decode the Pro Stick, rewrite the
+# snapshot under /run/readsb every second, listen on nothing. The viewer
+# reads /run/readsb/aircraft.json directly. No --lat/--lon: the card bakes
+# no site coordinates — the viewer boots on its first-run defaults and one
+# pan + lift writes the real home to config.kv.
+
+RECEIVER_OPTIONS="--device 0 --device-type rtlsdr --gain auto --ppm 0"
+DECODER_OPTIONS="--max-range 450 --write-json-every 1"
+NET_OPTIONS=""
+JSON_OPTIONS="--json-location-accuracy 2 --range-outline-hours 24"

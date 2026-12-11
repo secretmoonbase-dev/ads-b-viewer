@@ -2,9 +2,10 @@ name: pi-image
 
 # Push to main: gate on the test suite, build the arm64 binary natively
 # (the runner is arm64; so is the card), bake stock Raspberry Pi OS Lite
-# with the kiosk wiring, and publish the card image as the `latest` release
-# artifact. Hand ads-b-viewer-pi.img.xz to Raspberry Pi Imager — the card
-# boots to the fullscreen viewer.
+# with the kiosk wiring and the receiver stack (pinned readsb), and publish
+# the card image as the `latest` release artifact. Hand
+# ads-b-viewer-pi.img.xz to Raspberry Pi Imager — plug in the USB receiver
+# and the card boots straight to a fullscreen map with planes on it.
 
 on:
   push:
@@ -83,9 +84,9 @@ jobs:
             echo
             echo "First boot: tty1 autologins, labwc starts, the viewer opens fullscreen."
             echo "The card carries no config.kv on purpose: the viewer logs that miss to"
-            echo "ads-b-viewer.log in the first user's home and boots on built-in defaults (the site"
-            echo "comes from readsb's /etc/default/readsb when the receiver stack is"
-            echo "installed, else a Minneapolis, MN stand-in). Pan to your site and"
+            echo "ads-b-viewer.log in the first user's home and boots on built-in defaults (the"
+            echo "card ships no site coordinates on purpose, so the map starts at a"
+            echo "Minneapolis, MN stand-in). Pan to your site and"
             echo "lift: home is written to the card atomically. Pan, pinch, tap a"
             echo "plane for its card."
             echo
@@ -94,9 +95,10 @@ jobs:
             echo "renames them, so a customized card still boots straight to the fullscreen"
             echo "map. An uncustomized card boots on wired ethernet with the first-boot wizard"
             echo "pre-answered, the first user's password randomized at bake time and ssh"
-            echo "disabled — customize if you want remote access. Live aircraft need the"
-            echo "receiver stack (a readsb/dump1090 receiver-stack install); the viewer picks"
-            echo "up /run/readsb/aircraft.json with no config."
+            echo "disabled — customize if you want remote access. The card ships the receiver"
+            echo "stack (readsb): plug in a 1090 MHz USB receiver with antenna and aircraft"
+            echo "appear on the map within a minute of boot — no install, no config, nothing"
+            echo "listening on the network."
             echo
             echo "Not hardware-tested in CI (no Pi in a GitHub runner): the kiosk wiring is"
             echo "restated as reviewable files in tools/pi-image/overlay. The suite gate,"

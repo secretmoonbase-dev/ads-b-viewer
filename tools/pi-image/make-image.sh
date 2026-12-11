@@ -24,6 +24,13 @@
 #     idempotent) — the base's own seed->NM path is broken as shipped
 #     (missing netplan_nm_patch glue, no wireless in its NM renderer),
 #     which left customized cards with no wifi config at all
+#   - the receiver stack: readsb (wiedehopf fork, pinned tag + sha — the same
+#     version the ingest was proved against) built in the chroot with the
+#     upstream's own debian packaging, RTL-SDR build profile; its service is
+#     enabled with the card posture in /etc/default/readsb: decode the Pro
+#     Stick, snapshot to /run/readsb every second, listen on nothing, bake no
+#     site coordinates; the DVB driver that would claim the stick is
+#     blacklisted, and the build deps are purged once the package is in
 #   - the first user's password is random per bake and ssh is disabled (stock
 #     Raspberry Pi OS ships ssh enabled); Raspberry Pi Imager customization
 #     is the supported path to wifi/ssh/a chosen user and password
@@ -119,6 +126,43 @@ sudo chroot "$MNT" apt-get install -y --no-install-recommends \
 # /etc/xdg/labwc/autostart when the user has none, and runs autostart as one
 # whole shell script. Verified against labwc 0.8.3, the trixie build the base
 # ships; re-verify against the base's labwc when the alias moves.
+# The receiver stack (Issue 15): the card's promise is "USB stick in, planes
+# on screen", so the bake installs what reads the stick. Pinned to the same
+# upstream the ingest was proved against (Issue 01): wiedehopf readsb, tag
+# v3.16.21, built in the chroot (native arm64) with the upstream's own debian
+# packaging and the RTL-SDR build profile — so the image gets the packaged
+# readsb.service, the readsb service user, and runtime deps via dpkg's shlibs
+# resolution. The clone happens on the runner and the sha is asserted BEFORE
+# the tree touches the card: a moved tag or doctored tree fails the bake, not
+# someone's card. Build deps are purged once the package is in.
+READSB_TAG=v3.16.21
+READSB_SHA=321931802d89f1695a38f6dfb0a64ba5c1211be4
+echo "installing the receiver stack (readsb $READSB_TAG, native chroot build)"
+rm -rf "$OUT_DIR/readsb-$READSB_TAG"
+git clone --quiet --depth 1 --branch "$READSB_TAG" https://github.com/wiedehopf/readsb "$OUT_DIR/readsb-$READSB_TAG"
+if [ "$(git -C "$OUT_DIR/readsb-$READSB_TAG" rev-parse HEAD)" != "$READSB_SHA" ]; then
+	fail "readsb $READSB_TAG does not resolve to $READSB_SHA — re-verify the pin before changing it"
+fi
+sudo cp -a "$OUT_DIR/readsb-$READSB_TAG" "$MNT/tmp/readsb-build"
+rm -rf "$OUT_DIR/readsb-$READSB_TAG"
+sudo chroot "$MNT" apt-get install -y --no-install-recommends \
+	build-essential debhelper pkg-config help2man \
+	libncurses-dev zlib1g-dev libzstd-dev libusb-1.0-0-dev librtlsdr-dev
+sudo chroot "$MNT" sh -c 'cd /tmp/readsb-build && dpkg-buildpackage -b -ui -uc -us --build-profiles=rtlsdr'
+sudo chroot "$MNT" sh -c 'apt-get install -y /tmp/readsb_*.deb'
+sudo chroot "$MNT" apt-get purge -y --auto-remove \
+	build-essential debhelper pkg-config help2man \
+	libncurses-dev zlib1g-dev libzstd-dev libusb-1.0-0-dev librtlsdr-dev
+sudo chroot "$MNT" sh -c 'rm -rf /tmp/readsb-build /tmp/readsb_*.deb /tmp/readsb_*.changes /tmp/readsb_*.buildinfo'
+# The package default enables network listeners (NET_OPTIONS with --net and
+# five ports) — the card posture is the overlay's own file, installed over
+# it after the package lands: decode the stick, 1 s snapshots (the unit's
+# ExecStart already passes --write-json /run/readsb; the JSON writer thread
+# needs no --net), zero listeners, and no --lat/--lon — the card bakes no
+# site coordinates (first-run defaults; one pan+lift writes config.kv).
+sudo install -Dm 644 "$OVERLAY_DIR/usr/lib/ads-b-viewer-kiosk/readsb.default" "$MNT/etc/default/readsb"
+sudo chroot "$MNT" systemctl enable readsb.service
+
 sudo chroot "$MNT" apt-get clean
 sudo rm -rf "$MNT/var/lib/apt/lists"
 
@@ -177,6 +221,35 @@ fi
 if ! grep -Eq '^[A-Za-z0-9_-]+:\$' "$MNT/boot/firmware/userconf.txt" \
 	|| grep -q raspberry "$MNT/boot/firmware/userconf.txt"; then
 	fail "userconf.txt missing or without a real (non-raspberry) password hash"
+fi
+# The receiver stack (Issue 15): hardware CI cannot reach RF, so every static
+# property that lets the card read its own USB stick is checked on the
+# mounted filesystem. A card that cannot produce its own aircraft.json does
+# not ship. Only non-comment lines of the env file are grepped — prose
+# naming the forbidden flags must not trip its own check.
+if ! [ -x "$MNT/usr/bin/readsb" ]; then
+	fail "readsb binary missing — the receiver stack did not install"
+fi
+if ! [ -L "$MNT/etc/systemd/system/default.target.wants/readsb.service" ]; then
+	fail "readsb.service not enabled (no wants symlink)"
+fi
+if ! grep -q -- '--write-json /run/readsb' "$MNT/usr/lib/systemd/system/readsb.service"; then
+	fail "readsb.service must write its snapshot to /run/readsb (the viewer's default status_url)"
+fi
+if ! grep -v '^#' "$MNT/etc/default/readsb" | grep -q -- '--write-json-every 1'; then
+	fail "card readsb env must write 1 s snapshots (--write-json-every 1)"
+fi
+if grep -v '^#' "$MNT/etc/default/readsb" | grep -q -- '--net'; then
+	fail "card readsb must listen on nothing — no --net/--net-api-port outside comments"
+fi
+if ! grep -q 'dvb_usb_rtl28xxu' "$MNT/etc/modprobe.d/ads-b-viewer-rtlsdr.conf"; then
+	fail "DVB blacklist missing — the kernel driver would claim the Pro Stick before readsb can"
+fi
+if ! [ -f "$MNT/usr/lib/udev/rules.d/60-librtlsdr0.rules" ]; then
+	fail "librtlsdr udev rule missing — the readsb user could not open the stick"
+fi
+if ! grep -q '^readsb:' "$MNT/etc/passwd" || ! grep -q '^plugdev:.*readsb' "$MNT/etc/group"; then
+	fail "readsb service user or its plugdev membership missing"
 fi
 
 echo "packing the card image"
