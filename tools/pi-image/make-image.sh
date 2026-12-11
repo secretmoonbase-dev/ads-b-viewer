@@ -27,11 +27,6 @@
 #   - the first user's password is random per bake and ssh is disabled (stock
 #     Raspberry Pi OS ships ssh enabled); Raspberry Pi Imager customization
 #     is the supported path to wifi/ssh/a chosen user and password
-#   - field forensics: journal persists (the base's volatile journal
-#     threw away every failed boot across three hardware rounds) and a
-#     bootinfo one-shot records radio/network state to bootinfo.txt on
-#     the boot FAT — a headless card's failure must be readable from
-#     its filesystem, no serial console
 #   - no config.kv on the card: the viewer logs the miss and boots on
 #     built-in defaults (site from /etc/default/readsb if the receiver stack is
 #     installed, else the stand-in); one pan + lift writes home
@@ -173,15 +168,6 @@ if ! printf 'version: 2\nwifis:\n  wlan0:\n    access-points:\n      "Gate One":
 	fail "wifi seed hook fails its fixture"
 fi
 sudo rm -rf /tmp/adsb-seed-fixture /tmp/adsb-seed-out
-# Field forensics: the base's volatile journal threw away the only
-# record of failed boots across three hardware rounds; the card must
-# ship with the persistent-journal override and the bootinfo recorder.
-if ! grep -q 'Storage=persistent' "$MNT/etc/systemd/journald.conf.d/99-ads-b-viewer-logging.conf" \
-	|| ! [ -x "$MNT/usr/lib/ads-b-viewer-kiosk/bootinfo" ] \
-	|| ! [ -f "$MNT/etc/systemd/system/ads-b-viewer-bootinfo.service" ] \
-	|| [ ! -L "$MNT/etc/systemd/system/multi-user.target.wants/ads-b-viewer-bootinfo.service" ]; then
-	fail "field-forensics wiring (journal persistence, bootinfo hook) incomplete"
-fi
 if sudo grep -rlq labwc "$MNT/home" 2>/dev/null || [ -n "$(find "$MNT/home" -name labwc -print -quit)" ]; then
 	fail "kiosk files found under a home directory"
 fi
