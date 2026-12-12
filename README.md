@@ -72,7 +72,10 @@ wifis:
 ```
 
 The card reads that file at every boot. (`userconf.txt` on the same partition
-sets the first user and password the same way, without Imager.)
+sets the first user and password the same way, without Imager.) With the repo
+checked out, `sudo tools/pi-image/seed-card.sh /run/media/…/bootfs` writes
+that file for you in one command — ask it for your network, mount the written
+card, done.
 
 One safety note: an uncustomized card boots on wired ethernet with the
 first-boot wizard pre-answered, the first user's password randomized when the
