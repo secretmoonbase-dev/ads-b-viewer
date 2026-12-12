@@ -36,7 +36,9 @@
 #     enabled with the card posture in /etc/default/readsb: decode the Pro
 #     Stick Plus, snapshot to /run/readsb every second, listen on nothing, bake no
 #     site coordinates; the DVB driver that would claim the stick is
-#     blacklisted, and the build deps are purged once the package is in
+#     blacklisted, and the build deps are purged once the package is in —
+#     including the toolchain the stock base image ships itself (kernel headers
+#     pin the compiler closure; the card compiles nothing)
 #   - the first user's password is random per bake and ssh is disabled (stock
 #     Raspberry Pi OS ships ssh enabled); Raspberry Pi Imager customization
 #     is the supported path to wifi/ssh/a chosen user and password — through
@@ -66,7 +68,7 @@ fail() {
 build_toolchain_left() {
 	awk '/^Package:/{name=$2} /^Status: install ok installed/{print name}' \
 		"$1/var/lib/dpkg/status" | grep -Ex \
-		'build-essential|debhelper|dpkg-dev|help2man|autoconf|automake|autopoint|autotools-dev|libtool|libtool-bin|gettext|m4|fakeroot|dh-autoreconf|dh-strip-nondeterminism|dwz|po-debconf|intltool-debian|libdebhelper-perl|libfile-stripnondeterminism-perl|libarchive-zip-perl|gcc-14|gcc-14-for-host|g\+\+-14|g\+\+-14-for-host|cpp-14|cpp-14-for-host|libc6-dev' || true
+		'build-essential|debhelper|dpkg-dev|help2man|autoconf|automake|autopoint|autotools-dev|libtool|libtool-bin|gettext|m4|fakeroot|dh-autoreconf|dh-strip-nondeterminism|dwz|po-debconf|intltool-debian|libdebhelper-perl|libfile-stripnondeterminism-perl|libarchive-zip-perl|gcc|g\+\+|cpp|make|gcc-14|gcc-14-for-host|g\+\+-14|g\+\+-14-for-host|cpp-14|cpp-14-for-host|libc6-dev|linux-headers.*' || true
 }
 
 [ -f "$APP_BINARY" ] || fail "no binary at $APP_BINARY (run make app first)"
@@ -181,6 +183,15 @@ READSB_SHA=321931802d89f1695a38f6dfb0a64ba5c1211be4
 # leak a build tool into the published card.
 READSB_BUILD_DEPS=(build-essential debhelper pkg-config help2man
 	libncurses-dev zlib1g-dev libzstd-dev libusb-1.0-0-dev librtlsdr-dev)
+# The stock base ships its OWN toolchain — build-essential pre-installed
+# MANUAL, plus kernel-header metas — and the versioned headers hard-Depend on
+# gcc-14-for-host, which pins the whole compiler closure: no amount of
+# autoremove can remove it while the headers stand (base-image dpkg status +
+# apt extended_states read directly from the shipped base, 2026-12-11;
+# reproduced end-to-end in a trixie container). The card compiles nothing, so
+# the headers go too — kernel and firmware packages are untouched (verified:
+# linux-image survives the purge).
+BASE_TOOLCHAIN=(linux-headers-rpi-v8 linux-headers-rpi-2712)
 echo "installing the receiver stack (readsb $READSB_TAG, native chroot build)"
 # The tree lives on the runner's disk and is bind-mounted one level ABOVE
 # its own dir, so dpkg-buildpackage's artifacts (written to the source
@@ -198,10 +209,14 @@ sudo chroot "$MNT" apt-get install -y --no-install-recommends "${READSB_BUILD_DE
 # -uc so the chroot is never asked to debsign the .changes it cannot sign.
 sudo chroot "$MNT" sh -c 'cd /tmp/readsb-work/readsb && dpkg-buildpackage -b -ui -uc -us --build-profiles=rtlsdr'
 sudo chroot "$MNT" sh -c 'apt-get install -y /tmp/readsb-work/readsb_*.deb'
-sudo chroot "$MNT" apt-get purge -y --auto-remove "${READSB_BUILD_DEPS[@]}"
+sudo chroot "$MNT" apt-get purge -y --auto-remove "${READSB_BUILD_DEPS[@]}" "${BASE_TOOLCHAIN[@]}"
 # The single purge --auto-remove left real chunks of the toolchain closure
 # on the first shipped card (dpkg-dev, autoconf, automake, libtool, gettext
-# — ~150 MB of build deps the issue promise says are gone). Two passes,
+# — ~150 MB of build deps the issue promise says are gone). That closure
+# was never only OURS: the base's build-essential (manual) and kernel
+# headers pin the compiler, and an apt-Suggests edge keeps dpkg-dev out of
+# autoremove's reach — so the purge command above names the base packages
+# explicitly, and what remains is finished below. Two passes,
 # both driven by dpkg's own books:
 # 1. autoremove --purge while its own SIMULATION still lists a "REMOVED:"
 #    set. Grepping the simulation for dpkg's Remv progress lines was this
