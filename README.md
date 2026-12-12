@@ -51,7 +51,28 @@ the plane card.
 (gear icon: wifi, hostname, SSH, your own username) are stock OS behavior, and
 the kiosk follows the first user — the console account the OS creates, by uid,
 wherever the OS renames it — so a customized card of any username still boots
-straight to the fullscreen map.
+straight to the fullscreen map. Two honest caveats, both upstream of this
+image: the base OS's own path from Imager's wifi settings to NetworkManager is
+broken as shipped (confirmed on stock Raspberry Pi OS, not just this image), so
+the card carries its own wifi-seed converter to make customization land; and
+Imager's versions disagree about wifi — versions before 2.0.12 wrote a
+derived key instead of the passphrase you typed, and current versions gray
+out the customization gear for custom images.
+
+If your Imager misbehaves, customize by hand — version-independent, after
+writing the card: open the boot partition and create `network-config` with:
+
+```
+version: 2
+wifis:
+  wlan0:
+    access-points:
+      "YourSSID":
+        password: "your passphrase"
+```
+
+The card reads that file at every boot. (`userconf.txt` on the same partition
+sets the first user and password the same way, without Imager.)
 
 One safety note: an uncustomized card boots on wired ethernet with the
 first-boot wizard pre-answered, the first user's password randomized when the
