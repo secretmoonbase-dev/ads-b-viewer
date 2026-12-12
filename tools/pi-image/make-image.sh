@@ -24,6 +24,12 @@
 #     idempotent) — the base's own seed->NM path is broken as shipped
 #     (missing netplan_nm_patch glue, no wireless in its NM renderer),
 #     which left customized cards with no wifi config at all
+#   - radios are on at boot so those keyfiles actually get tried: the
+#     base's rfkill default_state=0 (hard block at module load) is deleted
+#     and replaced by the overlay's explicit default_state=1, and NM's
+#     baked state file starts wireless-enabled (round-5 cards had a perfect
+#     keyfile and an NM that never tried — killswitch plus remembered
+#     soft-block, Decision 0027)
 #   - the receiver stack: readsb (wiedehopf fork, pinned tag + sha — the same
 #     version the ingest was proved against) built in the chroot with the
 #     upstream's own debian packaging, RTL-SDR build profile; its service is
@@ -92,6 +98,16 @@ sudo install -Dm 755 "$APP_BINARY" "$MNT/opt/ads-b-viewer/ads-b-viewer"
 # replaces) the first user, and a home-dir labwc autostart would override the
 # system one.
 sudo cp -a "$OVERLAY_DIR/." "$MNT/"
+
+# Radio posture (Issue 17, Decision 0027): the base ships
+# modprobe.d/rfkill_default.conf setting options rfkill default_state=0 —
+# radios hard-blocked at module load — and NetworkManager then persists a
+# soft-block state file and never tries even a correct keyfile (round-5
+# card forensics). Delete the base's statement from whichever modprobe.d
+# ships it (verify names the failure if the base ever moves it: the gate
+# greps every modprobe.d for a surviving default_state=0); the overlay's
+# ads-b-viewer-radio-posture.conf is the single explicit posture.
+sudo rm -f "$MNT/etc/modprobe.d/rfkill_default.conf" "$MNT/lib/modprobe.d/rfkill_default.conf"
 
 # Every chroot below needs the pseudo-filesystems mounted: chpasswd's
 # password hashing wants a randomness source, apt wants DNS.
@@ -279,6 +295,31 @@ if ! printf 'version: 2\nwifis:\n  wlan0:\n    access-points:\n      "Gate One":
 	fail "wifi seed hook fails its fixture"
 fi
 sudo rm -rf /tmp/adsb-seed-fixture /tmp/adsb-seed-out
+# Radio posture (Issue 17, Decision 0027) — both layer-2 halves from
+# round 5 are gates, not hopes: no rfkill hard-block default survives in
+# ANY modprobe.d, the kiosk's own posture file states the opposite
+# default, and NM's baked starting state has wireless enabled. A card
+# that would sit with radios off does not ship.
+# Anchored to real options lines, not prose: the posture file's own
+# comment names the base's setting it replaces, and an unanchored grep
+# made that comment fail its own gate (local fixture caught it). Only
+# existing modprobe.d dirs are passed — grep exits with an error, not a
+# verdict, when handed a missing path (proven with ugrep locally), and
+# the bake must gate on matches, never on argument noise.
+RFKILL_DIRS=()
+for d in etc/modprobe.d lib/modprobe.d run/modprobe.d; do
+	[ -d "$MNT/$d" ] && RFKILL_DIRS+=("$MNT/$d")
+done
+if [ ${#RFKILL_DIRS[@]} -gt 0 ] \
+	&& grep -rqE '^[[:space:]]*options rfkill default_state=0' "${RFKILL_DIRS[@]}"; then
+	fail "a modprobe.d still defaults rfkill to blocked — radios would hard-block at module load"
+fi
+if ! grep -q '^options rfkill default_state=1$' "$MNT/etc/modprobe.d/ads-b-viewer-radio-posture.conf"; then
+	fail "radio posture file missing or not stating the explicit unblocked default"
+fi
+if ! grep -q '^wireless-enabled=true$' "$MNT/var/lib/NetworkManager/NetworkManager.state"; then
+	fail "NetworkManager baked state must start with wireless enabled"
+fi
 if sudo grep -rlq labwc "$MNT/home" 2>/dev/null || [ -n "$(find "$MNT/home" -name labwc -print -quit)" ]; then
 	fail "kiosk files found under a home directory"
 fi
