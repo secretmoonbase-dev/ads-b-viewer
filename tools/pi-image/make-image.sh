@@ -223,9 +223,18 @@ sudo chroot "$MNT" apt-get purge -y --auto-remove "${READSB_BUILD_DEPS[@]}" "${B
 #    loop's first bug — -s never runs dpkg, so Remv never prints and zero
 #    passes ran; the gate then correctly named the survivors on CI.
 # 2. Anything the build_toolchain_left set still lists after that is
-#    marked auto-installed and removed via autoremove, so apt's resolver
-#    (not a forced purge) decides safety: anything a kept package still
-#    needs stays, and the verify gate fails the bake naming it.
+#    purged EXPLICITLY by name. Marking those names auto and letting
+#    autoremove decide was this fallback's second bug: the base's own
+#    01autoremove ships APT::AutoRemove::VersionedKernelPackages, which
+#    exempts the currently installed linux-headers-<version> from
+#    autoremove no matter how they're flagged — apt-mark auto + autoremove
+#    then removes zero packages, forever (reproduced against the shipped
+#    base's dpkg state in an arm64 container: empty rdepends, auto flags
+#    accepted, "0 to remove"). An explicit purge asks apt's resolver the
+#    same safety question it would ask itself: nothing on the card
+#    hard-depends on the headers or the compiler closure, so apt removes
+#    them; if a kept package ever does, apt refuses and the verify gate
+#    fails the bake naming what survived.
 for i in 1 2 3; do
 	if ! sudo chroot "$MNT" apt-get -s autoremove | grep -q 'REMOVED:'; then
 		break
@@ -234,8 +243,8 @@ for i in 1 2 3; do
 done
 LEFTOVER=$(build_toolchain_left "$MNT")
 if [ -n "$LEFTOVER" ]; then
-	echo "build toolchain survived autoremove; marking auto and removing: $(echo "$LEFTOVER" | tr '\n' ' ')"
-	sudo chroot "$MNT" apt-mark auto $LEFTOVER
+	echo "build toolchain immune to autoremove (kernel-memo policy); purging explicitly: $(echo "$LEFTOVER" | tr '\n' ' ')"
+	sudo chroot "$MNT" apt-get purge -y $LEFTOVER
 	sudo chroot "$MNT" apt-get autoremove --purge -y
 fi
 sudo umount "$MNT/tmp/readsb-work"
