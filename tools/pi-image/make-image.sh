@@ -70,6 +70,30 @@ build_toolchain_left() {
 		'build-essential|debhelper|dpkg-dev|help2man|autoconf|automake|autopoint|autotools-dev|libtool|libtool-bin|gettext|m4|fakeroot|dh-autoreconf|dh-strip-nondeterminism|dwz|po-debconf|intltool-debian|libdebhelper-perl|libfile-stripnondeterminism-perl|libarchive-zip-perl|gcc|g\+\+|cpp|make|gcc-14|gcc-14-for-host|g\+\+-14|g\+\+-14-for-host|cpp-14|cpp-14-for-host|libc6-dev|linux-headers.*' || true
 }
 
+# The radio posture gate (Issue 17) as ONE definition, run against the
+# mounted card and against the fixture tree below. Empty output = the
+# posture is healthy; non-empty names the violation. Anchored to real
+# options lines, not prose: the posture file's own comment names the
+# base's setting it replaces, and an unanchored grep made that comment
+# fail its own gate (the fixture's planted-block direction catches any
+# regression of that). Only existing modprobe.d dirs are passed — grep
+# exits with an error, not a verdict, when handed a missing path, and
+# the bake gates on matches, never on argument noise.
+radio_posture_broken() {
+	local dirs=() d
+	for d in etc/modprobe.d lib/modprobe.d run/modprobe.d; do
+		[ -d "$1/$d" ] && dirs+=("$1/$d")
+	done
+	if [ ${#dirs[@]} -gt 0 ] && grep -rqE '^[[:space:]]*options rfkill default_state=0' "${dirs[@]}"; then
+		echo "a modprobe.d still defaults rfkill to blocked — radios would hard-block at module load"
+	elif ! grep -q '^options rfkill default_state=1$' "$1/etc/modprobe.d/ads-b-viewer-radio-posture.conf" 2>/dev/null; then
+		echo "radio posture file missing or not stating the explicit unblocked default"
+	elif ! grep -q '^wireless-enabled=true$' "$1/var/lib/NetworkManager/NetworkManager.state" 2>/dev/null; then
+		echo "NetworkManager baked state must start with wireless enabled"
+	fi
+	return 0
+}
+
 [ -f "$APP_BINARY" ] || fail "no binary at $APP_BINARY (run make app first)"
 # Absolutize before the cd below: the binary path arrives relative to the
 # caller's directory (the workflow passes build/ads-b-viewer), and every
@@ -322,30 +346,29 @@ if ! printf 'version: 2\nwifis:\n  wlan0:\n    access-points:\n      "Gate One":
 	fail "wifi seed hook fails its fixture"
 fi
 sudo rm -rf /tmp/adsb-seed-fixture /tmp/adsb-seed-out
-# Radio posture (Issue 17) — both halves are gates, not hopes: no rfkill
-# hard-block default survives in
-# ANY modprobe.d, the kiosk's own posture file states the opposite
-# default, and NM's baked starting state has wireless enabled. A card
-# that would sit with radios off does not ship.
-# Anchored to real options lines, not prose: the posture file's own
-# comment names the base's setting it replaces, and an unanchored grep
-# made that comment fail its own gate (local fixture caught it). Only
-# existing modprobe.d dirs are passed — grep exits with an error, not a
-# verdict, when handed a missing path (proven with ugrep locally), and
-# the bake must gate on matches, never on argument noise.
-RFKILL_DIRS=()
-for d in etc/modprobe.d lib/modprobe.d run/modprobe.d; do
-	[ -d "$MNT/$d" ] && RFKILL_DIRS+=("$MNT/$d")
-done
-if [ ${#RFKILL_DIRS[@]} -gt 0 ] \
-	&& grep -rqE '^[[:space:]]*options rfkill default_state=0' "${RFKILL_DIRS[@]}"; then
-	fail "a modprobe.d still defaults rfkill to blocked — radios would hard-block at module load"
+# Radio posture fixture (Issue 17 AC3): the same gate function the
+# mounted card is gated with must go RED on a planted base block and
+# GREEN on the shipped overlay files — both directions, every bake,
+# exactly the wifi-seed fixture's discipline above. Staging the real
+# overlay files also pins that their prose never trips the anchored
+# greps (that comment-trap was this gate's first bug).
+RADIO_FIX=/tmp/adsb-radio-fixture
+rm -rf "$RADIO_FIX"
+mkdir -p "$RADIO_FIX/etc/modprobe.d" "$RADIO_FIX/var/lib/NetworkManager"
+printf 'options rfkill default_state=0\n' > "$RADIO_FIX/etc/modprobe.d/rfkill_default.conf"
+cp "$OVERLAY_DIR/etc/modprobe.d/ads-b-viewer-radio-posture.conf" "$RADIO_FIX/etc/modprobe.d/"
+cp "$OVERLAY_DIR/var/lib/NetworkManager/NetworkManager.state" "$RADIO_FIX/var/lib/NetworkManager/"
+if [ -z "$(radio_posture_broken "$RADIO_FIX")" ]; then
+	fail "radio posture fixture: planted base hard-block not caught"
 fi
-if ! grep -q '^options rfkill default_state=1$' "$MNT/etc/modprobe.d/ads-b-viewer-radio-posture.conf"; then
-	fail "radio posture file missing or not stating the explicit unblocked default"
+rm -f "$RADIO_FIX/etc/modprobe.d/rfkill_default.conf"
+if [ -n "$(radio_posture_broken "$RADIO_FIX")" ]; then
+	fail "radio posture fixture: staged correct posture rejected"
 fi
-if ! grep -q '^wireless-enabled=true$' "$MNT/var/lib/NetworkManager/NetworkManager.state"; then
-	fail "NetworkManager baked state must start with wireless enabled"
+rm -rf "$RADIO_FIX"
+RADIO_BROKEN=$(radio_posture_broken "$MNT")
+if [ -n "$RADIO_BROKEN" ]; then
+	fail "radio posture: $RADIO_BROKEN"
 fi
 if sudo grep -rlq labwc "$MNT/home" 2>/dev/null || [ -n "$(find "$MNT/home" -name labwc -print -quit)" ]; then
 	fail "kiosk files found under a home directory"
