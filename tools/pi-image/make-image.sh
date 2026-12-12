@@ -243,10 +243,19 @@ if ! [ -x "$SEED_SCRIPT" ] \
 	|| [ ! -L "$MNT/etc/systemd/system/multi-user.target.wants/ads-b-viewer-wifi-seed.service" ]; then
 	fail "wifi seed hook (script, unit, or enable symlink) missing"
 fi
-if ! printf 'version: 2\nwifis:\n  wlan0:\n    access-points:\n      "Gate One":\n        password: "secret1"\n' | sudo tee /tmp/adsb-seed-fixture >/dev/null \
+# Two PSK shapes pinned, both as VERBATIM conversion: a plain passphrase
+# and a 64-hex value must reach the keyfile byte-for-byte, with no
+# psk-flags added by us — NetworkManager interprets the shape itself
+# (passphrase -> derives, 64-hex -> raw PSK), so a flag we invent is at
+# best a no-op and at worst wrong for one shape.
+if ! printf 'version: 2\nwifis:\n  wlan0:\n    access-points:\n      "Gate One":\n        password: "secret1"\n      "HexKey":\n        password: "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff"\n' | sudo tee /tmp/adsb-seed-fixture >/dev/null \
 	|| ! sudo ADSB_WIFI_SEED=/tmp/adsb-seed-fixture ADSB_WIFI_DEST=/tmp/adsb-seed-out sh "$SEED_SCRIPT" 2>/dev/null \
 	|| ! grep -q 'ssid=Gate One' /tmp/adsb-seed-out/adsb-Gate_One.nmconnection \
-	|| ! grep -q 'psk-flags=1' /tmp/adsb-seed-out/adsb-Gate_One.nmconnection; then
+	|| ! grep -q '^psk=secret1$' /tmp/adsb-seed-out/adsb-Gate_One.nmconnection \
+	|| ! grep -q 'ssid=HexKey' /tmp/adsb-seed-out/adsb-HexKey.nmconnection \
+	|| ! grep -q '^psk=00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff$' /tmp/adsb-seed-out/adsb-HexKey.nmconnection \
+	|| grep -q 'psk-flags' /tmp/adsb-seed-out/adsb-Gate_One.nmconnection \
+	|| grep -q 'psk-flags' /tmp/adsb-seed-out/adsb-HexKey.nmconnection; then
 	fail "wifi seed hook fails its fixture"
 fi
 sudo rm -rf /tmp/adsb-seed-fixture /tmp/adsb-seed-out
