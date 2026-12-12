@@ -50,6 +50,16 @@ fail() {
 	exit 1
 }
 
+# What counts as build toolchain that must not survive the bake — one
+# definition, read by the purge pass in the receiver step and by the
+# verify gate at the end. Names from the closed set dpkg-buildpackage
+# drags in on trixie arm64; re-verify the set when the base alias moves.
+build_toolchain_left() {
+	awk '/^Package:/{name=$2} /^Status: install ok installed/{print name}' \
+		"$1/var/lib/dpkg/status" | grep -Ex \
+		'build-essential|debhelper|dpkg-dev|help2man|autoconf|automake|autopoint|autotools-dev|libtool|libtool-bin|gettext|m4|fakeroot|dh-autoreconf|dh-strip-nondeterminism|dwz|po-debconf|intltool-debian|libdebhelper-perl|libfile-stripnondeterminism-perl|libarchive-zip-perl|gcc-14|gcc-14-for-host|g\+\+-14|g\+\+-14-for-host|cpp-14|cpp-14-for-host|libc6-dev' || true
+}
+
 [ -f "$APP_BINARY" ] || fail "no binary at $APP_BINARY (run make app first)"
 # Absolutize before the cd below: the binary path arrives relative to the
 # caller's directory (the workflow passes build/ads-b-viewer), and every
@@ -172,18 +182,28 @@ sudo chroot "$MNT" sh -c 'apt-get install -y /tmp/readsb-work/readsb_*.deb'
 sudo chroot "$MNT" apt-get purge -y --auto-remove "${READSB_BUILD_DEPS[@]}"
 # The single purge --auto-remove left real chunks of the toolchain closure
 # on the first shipped card (dpkg-dev, autoconf, automake, libtool, gettext
-# — ~150 MB of build deps the issue promise says are gone). Loop plain
-# autoremove --purge until its own simulation finds nothing left, bounded
-# so a dependency cycle fails the bake instead of spinning.
-for i in 1 2 3 4 5; do
-	if ! sudo chroot "$MNT" apt-get -s autoremove | grep -q '^Remv '; then
+# — ~150 MB of build deps the issue promise says are gone). Two passes,
+# both driven by dpkg's own books:
+# 1. autoremove --purge while its own SIMULATION still lists a "REMOVED:"
+#    set. Grepping the simulation for dpkg's Remv progress lines was this
+#    loop's first bug — -s never runs dpkg, so Remv never prints and zero
+#    passes ran; the gate then correctly named the survivors on CI.
+# 2. Anything the build_toolchain_left set still lists after that is
+#    marked auto-installed and removed via autoremove, so apt's resolver
+#    (not a forced purge) decides safety: anything a kept package still
+#    needs stays, and the verify gate fails the bake naming it.
+for i in 1 2 3; do
+	if ! sudo chroot "$MNT" apt-get -s autoremove | grep -q 'REMOVED:'; then
 		break
 	fi
 	sudo chroot "$MNT" apt-get autoremove --purge -y
-	if [ "$i" = 5 ]; then
-		fail "autoremove --purge not converging: toolchain closure still shrinking after 5 passes"
-	fi
 done
+LEFTOVER=$(build_toolchain_left "$MNT")
+if [ -n "$LEFTOVER" ]; then
+	echo "build toolchain survived autoremove; marking auto and removing: $(echo "$LEFTOVER" | tr '\n' ' ')"
+	sudo chroot "$MNT" apt-mark auto $LEFTOVER
+	sudo chroot "$MNT" apt-get autoremove --purge -y
+fi
 sudo umount "$MNT/tmp/readsb-work"
 sudo rmdir "$MNT/tmp/readsb-work"
 # The package default enables network listeners (NET_OPTIONS with --net and
@@ -300,11 +320,10 @@ if ! grep -q '^readsb:' "$MNT/etc/passwd" || ! grep -q '^plugdev:.*readsb' "$MNT
 fi
 # "Build deps do not stay in the image" is a gate, not a comment: the first
 # shipped card still carried dpkg-dev, autoconf, automake, libtool and
-# gettext because the single purge --auto-remove pass missed them. If any
-# name in this chain is installed, the bake fails and names them.
-BUILD_LEFT=$(awk '/^Package:/{name=$2} /^Status: install ok installed/{print name}' \
-	"$MNT/var/lib/dpkg/status" | grep -Ex \
-	'build-essential|debhelper|dpkg-dev|help2man|autoconf|automake|autopoint|autotools-dev|libtool|libtool-bin|gettext|m4|fakeroot|dh-autoreconf|dh-strip-nondeterminism|dwz|po-debconf|intltool-debian|libdebhelper-perl|libfile-stripnondeterminism-perl|libarchive-zip-perl|gcc-14|gcc-14-for-host|g\+\+-14|g\+\+-14-for-host|cpp-14|cpp-14-for-host|libc6-dev' || true)
+# gettext. The receiver step's purge passes tried to remove them; if any
+# name in build_toolchain_left's set is STILL installed here, the bake
+# fails and names them.
+BUILD_LEFT=$(build_toolchain_left "$MNT")
 if [ -n "$BUILD_LEFT" ]; then
 	fail "build toolchain still installed in the image: $(echo "$BUILD_LEFT" | tr '\n' ' ')"
 fi
