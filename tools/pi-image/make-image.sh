@@ -170,6 +170,20 @@ sudo chroot "$MNT" apt-get install -y --no-install-recommends "${READSB_BUILD_DE
 sudo chroot "$MNT" sh -c 'cd /tmp/readsb-work/readsb && dpkg-buildpackage -b -ui -uc -us --build-profiles=rtlsdr'
 sudo chroot "$MNT" sh -c 'apt-get install -y /tmp/readsb-work/readsb_*.deb'
 sudo chroot "$MNT" apt-get purge -y --auto-remove "${READSB_BUILD_DEPS[@]}"
+# The single purge --auto-remove left real chunks of the toolchain closure
+# on the first shipped card (dpkg-dev, autoconf, automake, libtool, gettext
+# — ~150 MB of build deps the issue promise says are gone). Loop plain
+# autoremove --purge until its own simulation finds nothing left, bounded
+# so a dependency cycle fails the bake instead of spinning.
+for i in 1 2 3 4 5; do
+	if ! sudo chroot "$MNT" apt-get -s autoremove | grep -q '^Remv '; then
+		break
+	fi
+	sudo chroot "$MNT" apt-get autoremove --purge -y
+	if [ "$i" = 5 ]; then
+		fail "autoremove --purge not converging: toolchain closure still shrinking after 5 passes"
+	fi
+done
 sudo umount "$MNT/tmp/readsb-work"
 sudo rmdir "$MNT/tmp/readsb-work"
 # The package default enables network listeners (NET_OPTIONS with --net and
@@ -274,6 +288,16 @@ if ! [ -f "$MNT/usr/lib/udev/rules.d/60-librtlsdr0.rules" ]; then
 fi
 if ! grep -q '^readsb:' "$MNT/etc/passwd" || ! grep -q '^plugdev:.*readsb' "$MNT/etc/group"; then
 	fail "readsb service user or its plugdev membership missing"
+fi
+# "Build deps do not stay in the image" is a gate, not a comment: the first
+# shipped card still carried dpkg-dev, autoconf, automake, libtool and
+# gettext because the single purge --auto-remove pass missed them. If any
+# name in this chain is installed, the bake fails and names them.
+BUILD_LEFT=$(awk '/^Package:/{name=$2} /^Status: install ok installed/{print name}' \
+	"$MNT/var/lib/dpkg/status" | grep -Ex \
+	'build-essential|debhelper|dpkg-dev|help2man|autoconf|automake|autopoint|autotools-dev|libtool|libtool-bin|gettext|m4|fakeroot|dh-autoreconf|dh-strip-nondeterminism|dwz|po-debconf|intltool-debian|libdebhelper-perl|libfile-stripnondeterminism-perl|libarchive-zip-perl|gcc-14|gcc-14-for-host|g\+\+-14|g\+\+-14-for-host|cpp-14|cpp-14-for-host|libc6-dev' || true)
+if [ -n "$BUILD_LEFT" ]; then
+	fail "build toolchain still installed in the image: $(echo "$BUILD_LEFT" | tr '\n' ' ')"
 fi
 
 # Release the host-side scratch mounts and drop the scratch tree — the
