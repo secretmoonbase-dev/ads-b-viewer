@@ -3,9 +3,12 @@ name: pi-image
 # Push to main: gate on the test suite, build the arm64 binary natively
 # (the runner is arm64; so is the card), bake stock Raspberry Pi OS Lite
 # with the kiosk wiring and the receiver stack (pinned readsb), and publish
-# the card image as the `latest` release artifact. Hand
-# ads-b-viewer-pi.img.xz to Raspberry Pi Imager — plug in the USB receiver
-# and the card boots straight to a fullscreen map with planes on it.
+# the card image as the `latest` release artifact, beside the os.json
+# custom-repository manifest generated from tools/pi-image/os.json.
+# Pointing Raspberry Pi Imager 2.0.12+ at the release's
+# releases/latest/download/os.json puts the card in Imager's menu with a
+# working customization gear — plug in the USB receiver and the card boots
+# straight to a fullscreen map with planes on it.
 
 on:
   push:
@@ -78,9 +81,14 @@ jobs:
       - name: Write the release notes
         run: |
           {
-            echo "Kiosk card for the ads-b-viewer. In Raspberry Pi Imager pick"
-            echo "OS -> Raspberry Pi OS (Raspberry Pi other...) -> Use custom, and select"
-            echo "the .img.xz below; write the card, boot the Pi with a panel attached."
+            echo "Kiosk card for the ads-b-viewer. In Raspberry Pi Imager 2.0.12 or newer,"
+            echo "set the custom repository to"
+            echo "https://github.com/secretmoonbase-dev/ads-b-viewer/releases/latest/download/os.json"
+            echo "(the OS picker's repository setting, or rpi-imager --repo <that url>),"
+            echo "pick ADS-B Viewer Kiosk, press the gear for wifi/hostname/ssh/user, and"
+            echo "write the card. Imager 2.0.12 or newer is required: older versions stored a"
+            echo "key derived from your wifi passphrase instead of the passphrase itself (an"
+            echo "upstream bug fixed in 2.0.12) — no card can undo that."
             echo
             echo "First boot: tty1 autologins, labwc starts, the viewer opens fullscreen."
             echo "The card carries no config.kv on purpose: the viewer logs that miss to"
@@ -93,9 +101,9 @@ jobs:
             echo "Raspberry Pi Imager OS customization is supported — wifi, hostname,"
             echo "ssh, your own username: the kiosk follows the first user wherever the OS"
             echo "renames them, and the card converts Imager's wifi settings itself (the"
-            echo "base OS's own path for them ships broken), so a customized card still"
-            echo "boots straight to the fullscreen map; README covers customizing by hand"
-            echo "if your Imager version misbehaves. An uncustomized card boots on wired ethernet with the first-boot wizard"
+            echo "base OS's own path for them ships broken) and turns its radios on at boot"
+            echo "so they get tried, so a customized card still boots straight to the"
+            echo "fullscreen map. An uncustomized card boots on wired ethernet with the first-boot wizard"
             echo "pre-answered, the first user's password randomized at bake time and ssh"
             echo "disabled — customize if you want remote access. The card ships the receiver"
             echo "stack (readsb): plug in a 1090 MHz USB receiver with antenna and aircraft"
@@ -124,3 +132,4 @@ jobs:
           files: |
             image/ads-b-viewer-pi.img.xz
             image/ads-b-viewer-pi.img.xz.sha256
+            image/os.json

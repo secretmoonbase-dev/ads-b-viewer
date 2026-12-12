@@ -30,14 +30,21 @@ is the only physical thing left to install. Without a stick the map still
 boots on its built-in defaults, so you can see the whole UI before buying the
 dongle.
 
-## Install — write the card and go
+## Install — point Imager at our repository and go
 
-1. Download **`ads-b-viewer-pi.img.xz`** from the
-   [latest release](https://github.com/secretmoonbase-dev/ads-b-viewer/releases/latest)
-   — the release page carries its sha256.
-2. Write it to a microSD card with Raspberry Pi Imager
-   (OS → *Raspberry Pi OS (other)* → **Use custom**), balenaEtcher, or `dd`.
-3. Plug in the Pro Stick Plus, attach the antenna, connect the display,
+1. Use **Raspberry Pi Imager 2.0.12 or newer**. Older versions store a key
+   derived from your wifi passphrase instead of the passphrase you typed
+   (an upstream bug, fixed in 2.0.12); no card can undo that, so older
+   versions are not supported.
+2. In Imager's OS picker, set the **custom repository** to
+   `https://github.com/secretmoonbase-dev/ads-b-viewer/releases/latest/download/os.json`
+   — or run `rpi-imager --repo <that-url>`. The manifest always names the
+   newest baked card and carries the checksum Imager verifies the download
+   against.
+3. Pick **ADS-B Viewer Kiosk**, press the **gear** for wifi — plus hostname,
+   SSH, and your own username/password if you want them — and write your
+   microSD card.
+4. Plug in the Pro Stick Plus, attach the antenna, connect the display,
    power up.
 
 The card autologs into the console, starts the labwc Wayland session, and
@@ -47,38 +54,15 @@ user's home and opens the map at a stand-in location. Drag to your location
 and lift a finger — your home position is saved to the card, and taps open
 the plane card.
 
-**Raspberry Pi Imager customization: supported.** Its OS customization settings
-(gear icon: wifi, hostname, SSH, your own username) are stock OS behavior, and
-the kiosk follows the first user — the console account the OS creates, by uid,
-wherever the OS renames it — so a customized card of any username still boots
-straight to the fullscreen map. Two honest caveats, both upstream of this
-image: the base OS's own path from Imager's wifi settings to NetworkManager is
-broken as shipped (confirmed on stock Raspberry Pi OS, not just this image), so
-the card carries its own wifi-seed converter to make customization land; and
-Imager's versions disagree about wifi — versions before 2.0.12 wrote a
-derived key instead of the passphrase you typed, and current versions gray
-out the customization gear for custom images.
-
-The intended flow is write-and-boot: most users enter wifi in the
-customizer once and never touch anything else. The two upstream breakages
-above hit some Imager versions, so if yours mangles or skips the wifi step,
-there is a 30-second manual fallback — after writing the card, open the
-boot partition and create `network-config` with:
-
-```
-version: 2
-wifis:
-  wlan0:
-    access-points:
-      "YourSSID":
-        password: "your passphrase"
-```
-
-The card reads that file at every boot. (`userconf.txt` on the same partition
-sets the first user and password the same way, without Imager.) With the repo
-checked out, `sudo tools/pi-image/seed-card.sh /run/media/…/bootfs` writes
-that file for you in one command — ask it for your network, mount the written
-card, done.
+**Customization is fully supported.** The gear's settings (wifi, hostname,
+SSH, your own username) are stock OS behavior, and the kiosk follows the
+first user — the console account the OS creates, by uid, wherever the OS
+renames it — so a customized card of any username still boots straight to
+the fullscreen map. One honest note, fixed on the card rather than upstream:
+the base OS's own path from Imager's wifi settings to NetworkManager is
+broken as shipped (confirmed on stock Raspberry Pi OS, not just this image),
+so the card carries its own wifi-seed converter and a radio posture that
+leaves the radios on to actually try the result.
 
 One safety note: an uncustomized card boots on wired ethernet with the
 first-boot wizard pre-answered, the first user's password randomized when the

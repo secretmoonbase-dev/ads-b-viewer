@@ -1,0 +1,15 @@
+{
+  "os_list": [
+    {
+      "name": "ADS-B Viewer Kiosk",
+      "description": "Fullscreen ADS-B map kiosk — plug in the USB receiver, power up",
+      "url": "https://github.com/secretmoonbase-dev/ads-b-viewer/releases/latest/download/ads-b-viewer-pi.img.xz",
+      "init_format": "cloudinit",
+      "devices": ["pi3-64bit", "pi4-64bit", "pi5-64bit"],
+      "extract_size": "__EXTRACT_SIZE__",
+      "extract_sha256": "__EXTRACT_SHA256__",
+      "image_download_size": "__DOWNLOAD_SIZE__",
+      "release_date": "__RELEASE_DATE__"
+    }
+  ]
+}

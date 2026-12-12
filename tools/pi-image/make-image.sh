@@ -39,7 +39,9 @@
 #     blacklisted, and the build deps are purged once the package is in
 #   - the first user's password is random per bake and ssh is disabled (stock
 #     Raspberry Pi OS ships ssh enabled); Raspberry Pi Imager customization
-#     is the supported path to wifi/ssh/a chosen user and password
+#     is the supported path to wifi/ssh/a chosen user and password — through
+#     the custom-repository manifest (os.json) the bake publishes beside the
+#     image, on Imager 2.0.12 or newer
 #   - no config.kv on the card: the viewer logs the miss and boots on
 #     built-in defaults; the receiver stack ships without site coordinates on
 #     purpose, so the stand-in opens the map; one pan + lift writes home
@@ -48,7 +50,8 @@ set -euo pipefail
 APP_BINARY=${1:?usage: make-image.sh <built-binary> <out-dir>}
 OUT_DIR=${2:?usage: make-image.sh <built-binary> <out-dir>}
 BASE_URL=https://downloads.raspberrypi.org/raspios_lite_arm64_latest
-OVERLAY_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/overlay"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+OVERLAY_DIR="$SCRIPT_DIR/overlay"
 MNT=/mnt/card
 
 fail() {
@@ -380,10 +383,24 @@ sudo umount -R "$MNT"
 sudo losetup -d "$LOOP"
 trap - EXIT
 rm base.img.xz
+# Imager manifest inputs (Issue 18): extract_sha256/extract_size describe
+# the UNCOMPRESSED image, so capture them while card.img still exists —
+# xz below removes it.
+EXTRACT_SHA256=$(sha256sum card.img | cut -d' ' -f1)
+EXTRACT_SIZE=$(stat -c %s card.img)
 xz -T0 -6 card.img          # card.img -> card.img.xz (threaded; release artifact)
 mv card.img.xz ads-b-viewer-pi.img.xz
 sha256sum ads-b-viewer-pi.img.xz > ads-b-viewer-pi.img.xz.sha256
-ls -la ads-b-viewer-pi.img.xz ads-b-viewer-pi.img.xz.sha256
+# The Imager custom-repository manifest (Issue 18), generated from the
+# template and gated against this bake's own artifacts: the workflow
+# publishes image/os.json beside the image, and customers point Imager
+# at the rolling release asset. A manifest that contradicts the image
+# fails this script, not someone's Imager.
+python3 -I "$SCRIPT_DIR/make-manifest.py" "$SCRIPT_DIR/os.json" os.json \
+	--extract-sha256 "$EXTRACT_SHA256" --extract-size "$EXTRACT_SIZE" \
+	--download-size "$(stat -c %s ads-b-viewer-pi.img.xz)" \
+	--release-date "$(date -u +%F)"
+ls -la ads-b-viewer-pi.img.xz ads-b-viewer-pi.img.xz.sha256 os.json
 
 # The script runs under sudo (the mount/losetup steps demand it), so every
 # path it created — including the out-dir itself — is root-owned. Hand the
