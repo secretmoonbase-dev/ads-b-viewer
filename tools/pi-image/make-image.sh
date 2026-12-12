@@ -27,9 +27,8 @@
 #   - radios are on at boot so those keyfiles actually get tried: the
 #     base's rfkill default_state=0 (hard block at module load) is deleted
 #     and replaced by the overlay's explicit default_state=1, and NM's
-#     baked state file starts wireless-enabled (round-5 cards had a perfect
-#     keyfile and an NM that never tried — killswitch plus remembered
-#     soft-block, Decision 0027)
+#     baked state file starts wireless-enabled — a card that remembers
+#     its radio off never tries even a correct keyfile)
 #   - the receiver stack: readsb (wiedehopf fork, pinned tag + sha — the same
 #     version the ingest was proved against) built in the chroot with the
 #     upstream's own debian packaging, RTL-SDR build profile; its service is
@@ -104,11 +103,12 @@ sudo install -Dm 755 "$APP_BINARY" "$MNT/opt/ads-b-viewer/ads-b-viewer"
 # system one.
 sudo cp -a "$OVERLAY_DIR/." "$MNT/"
 
-# Radio posture (Issue 17, Decision 0027): the base ships
-# modprobe.d/rfkill_default.conf setting options rfkill default_state=0 —
-# radios hard-blocked at module load — and NetworkManager then persists a
-# soft-block state file and never tries even a correct keyfile (round-5
-# card forensics). Delete the base's statement from whichever modprobe.d
+# Radio posture (Issue 17): the base ships modprobe.d/rfkill_default.conf
+# setting options rfkill default_state=0 — radios hard-blocked at module
+# load — and NetworkManager then persists a soft-block state file and
+# never tries even a correct keyfile (the owner's round-5 card forensics:
+# "Wi-Fi disabled by radio killswitch" while a faithful keyfile sat in
+# system-connections). Delete the base's statement from whichever modprobe.d
 # ships it (verify names the failure if the base ever moves it: the gate
 # greps every modprobe.d for a surviving default_state=0); the overlay's
 # ads-b-viewer-radio-posture.conf is the single explicit posture.
@@ -322,8 +322,8 @@ if ! printf 'version: 2\nwifis:\n  wlan0:\n    access-points:\n      "Gate One":
 	fail "wifi seed hook fails its fixture"
 fi
 sudo rm -rf /tmp/adsb-seed-fixture /tmp/adsb-seed-out
-# Radio posture (Issue 17, Decision 0027) — both layer-2 halves from
-# round 5 are gates, not hopes: no rfkill hard-block default survives in
+# Radio posture (Issue 17) — both halves are gates, not hopes: no rfkill
+# hard-block default survives in
 # ANY modprobe.d, the kiosk's own posture file states the opposite
 # default, and NM's baked starting state has wireless enabled. A card
 # that would sit with radios off does not ship.

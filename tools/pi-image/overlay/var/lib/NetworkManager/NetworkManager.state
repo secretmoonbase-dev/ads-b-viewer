@@ -1,10 +1,9 @@
 # NetworkManager's persisted soft-block state, baked at its starting
-# posture: everything enabled. Round-5 forensics found the card's copy
-# carrying wireless-enabled=false ("disabled by state file") — NM
-# writes that when it sees a hard block, and then declines to try even
-# a perfect keyfile. The rfkill posture removes the hard block; this
-# file removes the remembered soft one. NM rewrites it as the operator
-# flips radios; the bake only states where the card starts.
+# posture: everything enabled. NM writes wireless-enabled=false when it
+# sees a hard block, and then declines to try even a perfect keyfile;
+# the rfkill posture removes the hard block, this file removes the
+# remembered soft one. NM rewrites it as the operator flips radios;
+# the bake only states where the card starts.
 [main]
 networking-enabled=true
 wireless-enabled=true

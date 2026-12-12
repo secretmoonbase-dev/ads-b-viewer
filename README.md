@@ -39,8 +39,8 @@ dongle.
 2. In Imager's OS picker, set the **custom repository** to
    `https://github.com/secretmoonbase-dev/ads-b-viewer/releases/latest/download/os.json`
    — or run `rpi-imager --repo <that-url>`. The manifest always names the
-   newest baked card and carries the checksum Imager verifies the download
-   against.
+   newest baked card and carries the checksum Imager verifies the
+   written image against after decompression.
 3. Pick **ADS-B Viewer Kiosk**, press the **gear** for wifi — plus hostname,
    SSH, and your own username/password if you want them — and write your
    microSD card.
