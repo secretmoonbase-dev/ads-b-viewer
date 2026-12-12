@@ -59,8 +59,11 @@ Imager's versions disagree about wifi — versions before 2.0.12 wrote a
 derived key instead of the passphrase you typed, and current versions gray
 out the customization gear for custom images.
 
-If your Imager misbehaves, customize by hand — version-independent, after
-writing the card: open the boot partition and create `network-config` with:
+The intended flow is write-and-boot: most users enter wifi in the
+customizer once and never touch anything else. The two upstream breakages
+above hit some Imager versions, so if yours mangles or skips the wifi step,
+there is a 30-second manual fallback — after writing the card, open the
+boot partition and create `network-config` with:
 
 ```
 version: 2
